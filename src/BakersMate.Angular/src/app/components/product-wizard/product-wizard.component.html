@@ -1,0 +1,440 @@
+<div class="wizard-container">
+  <mat-toolbar color="primary" class="page-toolbar">
+    <button mat-icon-button routerLink="/dashboard">
+      <mat-icon>home</mat-icon>
+    </button>
+    <span>{{ isEditMode ? 'Edit Product Template' : 'Create Product Template' }}</span>
+    <span class="spacer"></span>
+    <button mat-icon-button (click)="onLogout()" [disabled]="loggingOut">
+      <mat-icon>logout</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>{{ isEditMode ? 'Edit Product Template' : 'Create New Product Template' }}</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Loading Indicator -->
+      <div *ngIf="loading" class="loading-container">
+        <mat-spinner></mat-spinner>
+        <p>Loading product...</p>
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="error && !loading" class="error-message">
+        <mat-icon>error</mat-icon>
+        <span>{{ error }}</span>
+      </div>
+
+      <!-- Active Orders Warning -->
+      <div *ngIf="isEditMode && activeOrderCount > 0 && !loading" class="warning-message">
+        <mat-icon class="warning-icon">warning</mat-icon>
+        <span>
+          <strong>{{ activeOrderCount }} active {{ activeOrderCount === 1 ? 'order' : 'orders' }}</strong> currently using this template.
+          Changes won't affect existing orders (they use a snapshot).
+        </span>
+      </div>
+
+      <div *ngIf="!loading">
+      <mat-stepper linear #stepper>
+        <!-- Step 1: Basic Information -->
+        <mat-step [stepControl]="basicInfoForm" label="Basic Information">
+          <form [formGroup]="basicInfoForm">
+            <h3>Product Details</h3>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Product Name</mat-label>
+              <input matInput formControlName="productName" placeholder="e.g., French Baguette" required>
+              <mat-error *ngIf="basicInfoForm.get('productName')?.hasError('required')">
+                Product name is required
+              </mat-error>
+              <mat-error *ngIf="basicInfoForm.get('productName')?.hasError('maxlength')">
+                Product name must be 200 characters or less
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Category</mat-label>
+              <mat-select formControlName="category" required>
+                <mat-option *ngFor="let category of categories" [value]="category">
+                  {{ category }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Description (Optional)</mat-label>
+              <textarea matInput formControlName="description" rows="3"
+                placeholder="Describe your product..."></textarea>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Batch Yield (Optional)</mat-label>
+              <input matInput formControlName="yieldDescription"
+                placeholder="e.g., 2 loaves, 12 cookies, 3 baguettes">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Parallel Batch Capacity</mat-label>
+              <input matInput type="number" formControlName="defaultBatchCapacity" required>
+              <mat-hint>How many batches can you make simultaneously?</mat-hint>
+              <mat-error *ngIf="basicInfoForm.get('defaultBatchCapacity')?.hasError('min')">
+                Must be at least 1
+              </mat-error>
+            </mat-form-field>
+
+            <div class="step-actions">
+              <button mat-button (click)="cancel()">Cancel</button>
+              <button mat-raised-button color="primary" matStepperNext
+                [disabled]="basicInfoForm.invalid">
+                Next: Production Steps
+              </button>
+            </div>
+          </form>
+        </mat-step>
+
+        <!-- Step 2: Production Steps -->
+        <mat-step [stepControl]="stepsForm" label="Production Steps">
+          <form [formGroup]="stepsForm">
+            <h3>Define Production Steps</h3>
+            <p class="hint-text">Add all steps required to make this product, in order.</p>
+
+            <div formArrayName="steps" cdkDropList (cdkDropListDropped)="dropStep($event)">
+              <mat-expansion-panel *ngFor="let step of steps.controls; let i = index"
+                [formGroupName]="i"
+                [expanded]="expandedStepIndex === i"
+                (opened)="expandedStepIndex = i"
+                class="step-panel"
+                cdkDrag>
+                <mat-expansion-panel-header cdkDragHandle>
+                  <mat-panel-title>
+                    <mat-icon class="drag-handle">drag_indicator</mat-icon>
+                    <strong>Step {{ i + 1 }}:</strong>
+                    <span class="step-name-preview">{{ step.get('stepName')?.value || 'Untitled Step' }}</span>
+                  </mat-panel-title>
+                </mat-expansion-panel-header>
+
+                <div class="form-row">
+                  <mat-form-field appearance="outline" class="flex-2">
+                    <mat-label>Step Name</mat-label>
+                    <input matInput formControlName="stepName" placeholder="e.g., Mix Dough" required>
+                    <mat-error>Step name is required</mat-error>
+                  </mat-form-field>
+
+                  <mat-checkbox formControlName="isActiveWork" class="work-type-checkbox">
+                    Active Work
+                  </mat-checkbox>
+                </div>
+
+                <div class="form-row">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Hours</mat-label>
+                    <input matInput type="number" formControlName="durationHours" min="0">
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Minutes</mat-label>
+                    <input matInput type="number" formControlName="durationMinutes" min="0">
+                  </mat-form-field>
+                </div>
+
+                <div *ngIf="step.hasError('zeroDuration')" class="duration-error">
+                  Duration must be at least 1 minute
+                </div>
+
+                <div class="form-row">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Temperature Min (°F)</mat-label>
+                    <input matInput type="number" formControlName="temperatureMin">
+                    <mat-hint>Optional</mat-hint>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Temperature Max (°F)</mat-label>
+                    <input matInput type="number" formControlName="temperatureMax">
+                    <mat-hint>Optional</mat-hint>
+                  </mat-form-field>
+                </div>
+
+                <div class="form-row">
+                  <mat-form-field appearance="outline" class="flex-2">
+                    <mat-label>Equipment Needed</mat-label>
+                    <input matInput formControlName="equipmentNeeded"
+                      placeholder="e.g., Dutch oven, mixer">
+                    <mat-hint>Optional</mat-hint>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Equipment Capacity</mat-label>
+                    <input matInput type="number" formControlName="equipmentCapacity">
+                    <mat-hint>How many items fit in this equipment? (optional)</mat-hint>
+                  </mat-form-field>
+                </div>
+
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Instructions</mat-label>
+                  <textarea matInput formControlName="instructions" rows="2"
+                    placeholder="Detailed instructions for this step..."></textarea>
+                  <mat-hint>Optional</mat-hint>
+                </mat-form-field>
+
+                <div class="step-footer">
+                  <button mat-button color="warn" (click)="removeStep(i)"
+                    [disabled]="steps.length === 1" type="button">
+                    <mat-icon>delete</mat-icon> Delete Step
+                  </button>
+                </div>
+              </mat-expansion-panel>
+            </div>
+
+            <button mat-raised-button color="accent" (click)="addStep()" type="button" class="add-button">
+              <mat-icon>add</mat-icon> Add Another Step
+            </button>
+
+            <div *ngIf="stepsForm.invalid" class="validation-errors">
+              <mat-icon>error</mat-icon>
+              <div>
+                <strong>Please fix the following errors:</strong>
+                <ul>
+                  <li *ngFor="let error of getStepValidationErrors()">{{ error }}</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="step-actions">
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-raised-button color="primary" matStepperNext
+                [disabled]="stepsForm.invalid">
+                Next: Ingredients
+              </button>
+            </div>
+          </form>
+        </mat-step>
+
+        <!-- Step 3: Ingredients -->
+        <mat-step [stepControl]="ingredientsForm" label="Ingredients">
+          <form [formGroup]="ingredientsForm">
+            <h3>Add Ingredients</h3>
+            <p class="hint-text">Specify all ingredients and quantities needed for one batch.</p>
+
+            <div formArrayName="ingredients" cdkDropList (cdkDropListDropped)="dropIngredient($event)">
+              <mat-expansion-panel *ngFor="let ingredient of ingredients.controls; let i = index"
+                [formGroupName]="i"
+                [expanded]="expandedIngredientIndex === i"
+                (opened)="expandedIngredientIndex = i"
+                class="ingredient-panel"
+                cdkDrag>
+                <mat-expansion-panel-header cdkDragHandle>
+                  <mat-panel-title>
+                    <mat-icon class="drag-handle">drag_indicator</mat-icon>
+                    <strong>Ingredient {{ i + 1 }}:</strong>
+                    <span class="ingredient-name-preview">{{ getIngredientName(ingredient.get('ingredientId')?.value, ingredient.get('customIngredientName')?.value, ingredient.get('ingredientName')?.value) }}</span>
+                  </mat-panel-title>
+                </mat-expansion-panel-header>
+
+                <div class="form-row">
+                  <mat-checkbox formControlName="isKeyIngredient" class="key-ingredient-checkbox">
+                    Key Ingredient
+                  </mat-checkbox>
+
+                  <mat-checkbox formControlName="isCustomIngredient"
+                    class="custom-ingredient-checkbox"
+                    (change)="onCustomIngredientChange(i)">
+                    Custom Ingredient
+                  </mat-checkbox>
+                </div>
+
+                <!-- Predefined Ingredient Search (shown when custom checkbox is unchecked) -->
+                <div class="form-row" *ngIf="!ingredient.get('isCustomIngredient')?.value">
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Search Ingredient</mat-label>
+                    <input type="text"
+                           matInput
+                           formControlName="ingredientName"
+                           [matAutocomplete]="auto"
+                           placeholder="Start typing to search...">
+                    <mat-autocomplete #auto="matAutocomplete"
+                                     [displayWith]="displayIngredientFn"
+                                     (optionSelected)="onIngredientSelected(i, $event.option.value)">
+                      <mat-option *ngFor="let ing of filteredIngredients.get(i) | async" [value]="ing">
+                        <span><strong>{{ ing.ingredientName }}</strong></span>
+                        <span class="ingredient-category"> - {{ ing.category }}</span>
+                      </mat-option>
+                    </mat-autocomplete>
+                    <mat-hint>Search from 150+ common baking ingredients</mat-hint>
+                    <mat-error *ngIf="ingredient.get('ingredientId')?.hasError('required')">
+                      Please select an ingredient
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+
+                <!-- Custom Ingredient Name field (shown when custom checkbox is checked) -->
+                <div class="form-row" *ngIf="ingredient.get('isCustomIngredient')?.value">
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Custom Ingredient Name</mat-label>
+                    <input matInput formControlName="customIngredientName"
+                           placeholder="e.g., Organic Spelt Flour, Himalayan Pink Salt" required>
+                    <mat-hint>Enter the name of your custom ingredient</mat-hint>
+                    <mat-error>Custom ingredient name is required</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <div class="form-row">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Quantity</mat-label>
+                    <input matInput type="number" formControlName="quantityPerYield"
+                      step="0.1" required>
+                    <mat-error>Quantity is required</mat-error>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Unit</mat-label>
+                    <input matInput formControlName="unit" required>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Baker's %</mat-label>
+                    <input matInput type="number" formControlName="bakersPercentage">
+                    <mat-hint>Optional</mat-hint>
+                  </mat-form-field>
+                </div>
+
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Category</mat-label>
+                  <mat-select formControlName="category" required>
+                    <mat-option *ngFor="let cat of ingredientCategories" [value]="cat">
+                      {{ cat }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Notes</mat-label>
+                  <textarea matInput formControlName="notes" rows="2"
+                    placeholder="Any special notes about this ingredient..."></textarea>
+                  <mat-hint>Optional</mat-hint>
+                </mat-form-field>
+
+                <div class="ingredient-footer">
+                  <button mat-button color="warn" (click)="removeIngredient(i)"
+                    [disabled]="ingredients.length === 1" type="button">
+                    <mat-icon>delete</mat-icon> Delete Ingredient
+                  </button>
+                </div>
+              </mat-expansion-panel>
+            </div>
+
+            <button mat-raised-button color="accent" (click)="addIngredient()" type="button" class="add-button">
+              <mat-icon>add</mat-icon> Add Another Ingredient
+            </button>
+
+            <div *ngIf="ingredientsForm.invalid" class="validation-errors">
+              <mat-icon>error</mat-icon>
+              <div>
+                <strong>Please fix the following errors:</strong>
+                <ul>
+                  <li *ngFor="let error of getIngredientValidationErrors()">{{ error }}</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="step-actions">
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-raised-button color="primary" matStepperNext
+                [disabled]="ingredientsForm.invalid">
+                Next: Review
+              </button>
+            </div>
+          </form>
+        </mat-step>
+
+        <!-- Step 4: Review and Submit -->
+        <mat-step label="Review & Submit">
+          <div class="review-section">
+            <h3>Review Your Product Template</h3>
+
+            <mat-card class="review-card">
+              <mat-card-header>
+                <mat-card-title>Basic Information</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="review-item">
+                  <strong>Name:</strong> {{ basicInfoForm.get('productName')?.value }}
+                </div>
+                <div class="review-item">
+                  <strong>Category:</strong> {{ basicInfoForm.get('category')?.value }}
+                </div>
+                <div class="review-item" *ngIf="basicInfoForm.get('description')?.value">
+                  <strong>Description:</strong> {{ basicInfoForm.get('description')?.value }}
+                </div>
+                <div class="review-item" *ngIf="basicInfoForm.get('yieldDescription')?.value">
+                  <strong>Yield:</strong> {{ basicInfoForm.get('yieldDescription')?.value }}
+                </div>
+                <div class="review-item">
+                  <strong>Batch Capacity:</strong> {{ basicInfoForm.get('defaultBatchCapacity')?.value }}
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card class="review-card">
+              <mat-card-header>
+                <mat-card-title>Production Steps ({{ steps.length }})</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div *ngFor="let step of steps.controls; let i = index" class="review-step">
+                  <strong>{{ i + 1 }}. {{ step.get('stepName')?.value }}</strong>
+                  <div class="step-details">
+                    <mat-chip-set>
+                      <mat-chip>
+                        {{ step.get('durationHours')?.value }}h {{ step.get('durationMinutes')?.value }}m
+                      </mat-chip>
+                      <mat-chip [class.active-work]="step.get('isActiveWork')?.value"
+                        [class.passive-work]="!step.get('isActiveWork')?.value">
+                        {{ step.get('isActiveWork')?.value ? 'Active Work' : 'Passive Waiting' }}
+                      </mat-chip>
+                    </mat-chip-set>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card class="review-card">
+              <mat-card-header>
+                <mat-card-title>Ingredients ({{ ingredients.length }})</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div *ngFor="let ing of ingredients.controls; let i = index" class="review-ingredient">
+                  <div class="ingredient-name">
+                    {{ getIngredientName(ing.get('ingredientId')?.value, ing.get('customIngredientName')?.value, ing.get('ingredientName')?.value) }}
+                    <mat-chip *ngIf="ing.get('isKeyIngredient')?.value" class="key-chip">Key</mat-chip>
+                  </div>
+                  <div class="ingredient-quantity">
+                    {{ ing.get('quantityPerYield')?.value }} {{ ing.get('unit')?.value }}
+                    <span *ngIf="ing.get('bakersPercentage')?.value" class="bakers-percent">
+                      ({{ ing.get('bakersPercentage')?.value }}%)
+                    </span>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <div *ngIf="error" class="error-message">
+              <div style="white-space: pre-line;">{{ error }}</div>
+            </div>
+
+            <div class="step-actions">
+              <button mat-button matStepperPrevious [disabled]="submitting">Back</button>
+              <button mat-raised-button color="primary" (click)="submitProduct()"
+                [disabled]="submitting">
+                {{ submitting ? (isEditMode ? 'Updating...' : 'Creating...') : (isEditMode ? 'Update Product Template' : 'Create Product Template') }}
+              </button>
+            </div>
+          </div>
+        </mat-step>
+      </mat-stepper>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

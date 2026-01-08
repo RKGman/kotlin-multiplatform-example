@@ -1,0 +1,149 @@
+IngredientName,Category,DefaultUnit,IsSystemIngredient
+All-Purpose Flour,Flour,grams,true
+Bread Flour,Flour,grams,true
+Whole Wheat Flour,Flour,grams,true
+Cake Flour,Flour,grams,true
+Pastry Flour,Flour,grams,true
+Self-Rising Flour,Flour,grams,true
+00 Flour,Flour,grams,true
+Rye Flour,Flour,grams,true
+Spelt Flour,Flour,grams,true
+Almond Flour,Flour,grams,true
+Coconut Flour,Flour,grams,true
+Oat Flour,Flour,grams,true
+Semolina Flour,Flour,grams,true
+Cornmeal,Flour,grams,true
+Cornstarch,Flour,grams,true
+Tapioca Flour,Flour,grams,true
+Rice Flour,Flour,grams,true
+Buckwheat Flour,Flour,grams,true
+Water,Liquid,ml,true
+Whole Milk,Liquid,ml,true
+2% Milk,Liquid,ml,true
+Skim Milk,Liquid,ml,true
+Buttermilk,Liquid,ml,true
+Heavy Cream,Liquid,ml,true
+Half and Half,Liquid,ml,true
+Sour Cream,Liquid,grams,true
+Coffee,Liquid,ml,true
+Espresso,Liquid,ml,true
+Orange Juice,Liquid,ml,true
+Lemon Juice,Liquid,ml,true
+Coconut Milk,Liquid,ml,true
+Evaporated Milk,Liquid,ml,true
+Sweetened Condensed Milk,Liquid,grams,true
+Granulated Sugar,Sugar,grams,true
+Brown Sugar,Sugar,grams,true
+Light Brown Sugar,Sugar,grams,true
+Dark Brown Sugar,Sugar,grams,true
+Powdered Sugar,Sugar,grams,true
+Confectioners Sugar,Sugar,grams,true
+Caster Sugar,Sugar,grams,true
+Raw Sugar,Sugar,grams,true
+Turbinado Sugar,Sugar,grams,true
+Demerara Sugar,Sugar,grams,true
+Muscovado Sugar,Sugar,grams,true
+Honey,Sugar,grams,true
+Maple Syrup,Sugar,ml,true
+Corn Syrup,Sugar,ml,true
+Molasses,Sugar,ml,true
+Agave Nectar,Sugar,ml,true
+Unsalted Butter,Fat,grams,true
+Salted Butter,Fat,grams,true
+Vegetable Oil,Fat,ml,true
+Canola Oil,Fat,ml,true
+Olive Oil,Fat,ml,true
+Extra Virgin Olive Oil,Fat,ml,true
+Coconut Oil,Fat,ml,true
+Avocado Oil,Fat,ml,true
+Grapeseed Oil,Fat,ml,true
+Vegetable Shortening,Fat,grams,true
+Lard,Fat,grams,true
+Ghee,Fat,grams,true
+Active Dry Yeast,Leavening,grams,true
+Instant Yeast,Leavening,grams,true
+Fresh Yeast,Leavening,grams,true
+Active Sourdough Starter,Leavening,grams,true
+Baking Powder,Leavening,tsp,true
+Baking Soda,Leavening,tsp,true
+Cream of Tartar,Leavening,tsp,true
+Large Eggs,Eggs,each,true
+Medium Eggs,Eggs,each,true
+Extra Large Eggs,Eggs,each,true
+Egg Whites,Eggs,ml,true
+Egg Yolks,Eggs,each,true
+Table Salt,Salt,grams,true
+Sea Salt,Salt,grams,true
+Kosher Salt,Salt,grams,true
+Fine Sea Salt,Salt,grams,true
+Flaky Sea Salt,Salt,grams,true
+Himalayan Pink Salt,Salt,grams,true
+Cream Cheese,Dairy,grams,true
+Mascarpone,Dairy,grams,true
+Ricotta Cheese,Dairy,grams,true
+Greek Yogurt,Dairy,grams,true
+Plain Yogurt,Dairy,grams,true
+Milk Powder,Dairy,grams,true
+Whey Powder,Dairy,grams,true
+Parmesan Cheese,Dairy,grams,true
+Cheddar Cheese,Dairy,grams,true
+Vanilla Extract,Flavoring,tsp,true
+Vanilla Bean Paste,Flavoring,tsp,true
+Almond Extract,Flavoring,tsp,true
+Lemon Extract,Flavoring,tsp,true
+Peppermint Extract,Flavoring,tsp,true
+Rum Extract,Flavoring,tsp,true
+Orange Zest,Flavoring,tsp,true
+Lemon Zest,Flavoring,tsp,true
+Lime Zest,Flavoring,tsp,true
+Cinnamon,Spice,tsp,true
+Ground Cinnamon,Spice,tsp,true
+Nutmeg,Spice,tsp,true
+Ground Ginger,Spice,tsp,true
+Ground Cloves,Spice,tsp,true
+Cardamom,Spice,tsp,true
+Allspice,Spice,tsp,true
+Pumpkin Pie Spice,Spice,tsp,true
+Apple Pie Spice,Spice,tsp,true
+Cocoa Powder,Spice,grams,true
+Dutch-Process Cocoa,Spice,grams,true
+Instant Coffee Powder,Spice,tsp,true
+Espresso Powder,Spice,tsp,true
+Semi-Sweet Chocolate Chips,Add-in,grams,true
+Dark Chocolate Chips,Add-in,grams,true
+Milk Chocolate Chips,Add-in,grams,true
+White Chocolate Chips,Add-in,grams,true
+Chocolate Chunks,Add-in,grams,true
+Chopped Walnuts,Add-in,grams,true
+Chopped Pecans,Add-in,grams,true
+Chopped Almonds,Add-in,grams,true
+Sliced Almonds,Add-in,grams,true
+Chopped Hazelnuts,Add-in,grams,true
+Chopped Pistachios,Add-in,grams,true
+Shredded Coconut,Add-in,grams,true
+Sweetened Shredded Coconut,Add-in,grams,true
+Unsweetened Shredded Coconut,Add-in,grams,true
+Raisins,Add-in,grams,true
+Dried Cranberries,Add-in,grams,true
+Dried Cherries,Add-in,grams,true
+Dried Blueberries,Add-in,grams,true
+Chopped Dates,Add-in,grams,true
+Chopped Figs,Add-in,grams,true
+Poppy Seeds,Add-in,tsp,true
+Sesame Seeds,Add-in,tsp,true
+Chia Seeds,Add-in,tsp,true
+Flax Seeds,Add-in,tsp,true
+Sunflower Seeds,Add-in,grams,true
+Pumpkin Seeds,Add-in,grams,true
+Rolled Oats,Add-in,grams,true
+Quick Oats,Add-in,grams,true
+Steel Cut Oats,Add-in,grams,true
+Peanut Butter,Add-in,grams,true
+Almond Butter,Add-in,grams,true
+Nutella,Add-in,grams,true
+Jam,Add-in,grams,true
+Marmalade,Add-in,grams,true
+Sprinkles,Add-in,grams,true
+Pearl Sugar,Add-in,grams,true
+Sanding Sugar,Add-in,grams,true
+Other,Other,grams,true

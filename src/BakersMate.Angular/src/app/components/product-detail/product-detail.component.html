@@ -1,0 +1,135 @@
+<div class="product-detail-container">
+  <mat-toolbar color="primary" class="page-toolbar">
+    <button mat-icon-button routerLink="/dashboard">
+      <mat-icon>home</mat-icon>
+    </button>
+    <span>Product Details</span>
+    <span class="spacer"></span>
+    <button mat-icon-button (click)="onLogout()" [disabled]="loggingOut">
+      <mat-icon>logout</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Loading product details...</p>
+  </div>
+
+  <div *ngIf="error && !loading" class="error-message">
+    {{ error }}
+    <button mat-raised-button color="primary" (click)="goBack()" class="back-button">
+      Back to Products
+    </button>
+  </div>
+
+  <div *ngIf="product && !loading" class="product-content">
+    <!-- Product Information Card -->
+    <mat-card class="product-info-card">
+      <mat-card-header>
+        <mat-card-title>
+          {{ product.productName }}
+          <mat-chip *ngIf="product.isSystemTemplate" class="system-chip">System Template</mat-chip>
+          <mat-chip *ngIf="!product.isSystemTemplate" class="custom-chip">Custom Template</mat-chip>
+          <mat-chip [class]="product.isActive ? 'active-chip' : 'inactive-chip'">
+            {{ product.isActive ? 'Active' : 'Inactive' }}
+          </mat-chip>
+        </mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="product-details">
+          <div class="detail-row">
+            <span class="detail-label">Category:</span>
+            <span class="detail-value">{{ product.category }}</span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">Yield:</span>
+            <span class="detail-value">{{ product.yieldDescription || 'N/A' }}</span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">Default Batch Capacity:</span>
+            <span class="detail-value">{{ product.defaultBatchCapacity }}</span>
+          </div>
+
+          <div class="detail-row" *ngIf="product.activeOrderCount !== undefined">
+            <span class="detail-label">Active Orders:</span>
+            <span class="detail-value">{{ product.activeOrderCount }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-raised-button (click)="goBack()">
+          <mat-icon>arrow_back</mat-icon>
+          Back to List
+        </button>
+        <button mat-raised-button color="primary" (click)="editProduct()" *ngIf="!product.isSystemTemplate">
+          <mat-icon>edit</mat-icon>
+          Edit Template
+        </button>
+      </mat-card-actions>
+    </mat-card>
+
+    <!-- Product Steps Card -->
+    <mat-card class="product-steps-card" *ngIf="product.steps && product.steps.length > 0">
+      <mat-card-header>
+        <mat-card-title>Production Steps ({{ product.steps.length }})</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <mat-list>
+          <mat-list-item *ngFor="let step of product.steps; let i = index">
+            <div class="step-container">
+              <div class="step-header">
+                <div class="step-number-badge">{{ step.stepOrder }}</div>
+                <div class="step-title">
+                  <h3>{{ step.stepName }}</h3>
+                  <div class="step-badges">
+                    <mat-chip class="work-type-chip" [class.active-work]="step.isActiveWork">
+                      {{ step.isActiveWork ? 'Active Work' : 'Passive' }}
+                    </mat-chip>
+                    <mat-chip class="duration-chip">
+                      <mat-icon>schedule</mat-icon>
+                      {{ getStepDuration(step) }}
+                    </mat-chip>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step-details">
+                <div class="step-detail-row" *ngIf="step.temperatureMin || step.temperatureMax">
+                  <mat-icon>thermostat</mat-icon>
+                  <span class="detail-label">Temperature:</span>
+                  <span class="detail-value">{{ getTemperatureRange(step) }}</span>
+                </div>
+
+                <div class="step-detail-row" *ngIf="step.equipmentNeeded">
+                  <mat-icon>kitchen</mat-icon>
+                  <span class="detail-label">Equipment:</span>
+                  <span class="detail-value">{{ step.equipmentNeeded }}</span>
+                  <span class="detail-value" *ngIf="step.equipmentCapacity">
+                    (Capacity: {{ step.equipmentCapacity }})
+                  </span>
+                </div>
+
+                <div class="step-instructions" *ngIf="step.instructions">
+                  <mat-icon>description</mat-icon>
+                  <div class="instructions-text">{{ step.instructions }}</div>
+                </div>
+              </div>
+            </div>
+            <mat-divider *ngIf="i < product.steps.length - 1"></mat-divider>
+          </mat-list-item>
+        </mat-list>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="no-steps-card" *ngIf="!product.steps || product.steps.length === 0">
+      <mat-card-content>
+        <p class="no-steps-message">No production steps defined for this product.</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

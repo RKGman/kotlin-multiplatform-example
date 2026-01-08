@@ -1,0 +1,29 @@
+Components need manual conversion from Observable (.subscribe) to Promise (async/await):
+
+Pattern to follow:
+OLD:
+  this.service.method().subscribe({
+    next: (response) => { ... },
+    error: (error) => { ... }
+  });
+
+NEW:
+  try {
+    const response = await this.sdk.service.method();
+    // handle response
+  } catch (error) {
+    // handle error  
+  }
+
+Files to convert:
+- register.component.ts
+- forgot-password.component.ts
+- reset-password.component.ts
+- dashboard.component.ts
+- order-list.component.ts
+- order-detail.component.ts
+- order-form.component.ts
+- product-list.component.ts
+- product-detail.component.ts
+- product-wizard.component.ts
+- settings.component.ts

@@ -1,0 +1,141 @@
+<div class="order-form-container">
+  <mat-toolbar color="primary" class="page-toolbar">
+    <button mat-icon-button routerLink="/orders">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <span>Create New Order</span>
+    <span class="spacer"></span>
+    <button mat-icon-button routerLink="/dashboard">
+      <mat-icon>home</mat-icon>
+    </button>
+    <button mat-icon-button (click)="onLogout()" [disabled]="loggingOut">
+      <mat-icon>logout</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Create New Order</mat-card-title>
+      <mat-card-subtitle>Enter customer and order details</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Error Message -->
+      <div *ngIf="error" class="error-message">
+        <mat-icon>error</mat-icon>
+        <span>{{ error }}</span>
+      </div>
+
+      <form [formGroup]="orderForm" (ngSubmit)="onSubmit()">
+        <!-- Customer Information Section -->
+        <div class="form-section">
+          <h3>Customer Information</h3>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Customer Name</mat-label>
+            <input matInput formControlName="customerName" placeholder="John Doe" />
+            <mat-icon matPrefix>person</mat-icon>
+            <mat-error *ngIf="orderForm.get('customerName')?.invalid">
+              {{ getErrorMessage('customerName') }}
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Phone Number</mat-label>
+            <input matInput formControlName="customerPhone" placeholder="(555) 123-4567" />
+            <mat-icon matPrefix>phone</mat-icon>
+            <mat-error *ngIf="orderForm.get('customerPhone')?.invalid">
+              {{ getErrorMessage('customerPhone') }}
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Email Address</mat-label>
+            <input matInput type="email" formControlName="customerEmail" placeholder="john@example.com" />
+            <mat-icon matPrefix>email</mat-icon>
+            <mat-error *ngIf="orderForm.get('customerEmail')?.invalid">
+              {{ getErrorMessage('customerEmail') }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <!-- Order Details Section -->
+        <div class="form-section">
+          <h3>Order Details</h3>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Product Template</mat-label>
+            <input
+              type="text"
+              matInput
+              [formControl]="productSearchControl"
+              [matAutocomplete]="auto"
+              placeholder="Search for a product..."
+            />
+            <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onProductSelected($event.option.value)">
+              <mat-option *ngIf="loadingProducts" disabled>
+                <mat-spinner diameter="20"></mat-spinner> Loading products...
+              </mat-option>
+              <mat-option *ngIf="!loadingProducts && products.length === 0" disabled>
+                No active products available. Please create a product template first.
+              </mat-option>
+              <mat-option *ngFor="let product of filteredProducts | async" [value]="product">
+                {{ getProductDisplayName(product) }}
+              </mat-option>
+            </mat-autocomplete>
+            <mat-icon matPrefix>bakery_dining</mat-icon>
+            <mat-hint>Search and select from active product templates</mat-hint>
+            <mat-error *ngIf="orderForm.get('productId')?.invalid">
+              {{ getErrorMessage('productId') }}
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Quantity</mat-label>
+            <input matInput type="number" formControlName="quantity" min="1" max="1000" />
+            <mat-icon matPrefix>shopping_basket</mat-icon>
+            <mat-error *ngIf="orderForm.get('quantity')?.invalid">
+              {{ getErrorMessage('quantity') }}
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Delivery Date</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName="requestedDeliveryDate" [min]="minDate" />
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            <mat-icon matPrefix>event</mat-icon>
+            <mat-hint>The system will calculate when you need to start baking</mat-hint>
+            <mat-error *ngIf="orderForm.get('requestedDeliveryDate')?.invalid">
+              {{ getErrorMessage('requestedDeliveryDate') }}
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Notes (Optional)</mat-label>
+            <textarea matInput formControlName="notes" rows="4" placeholder="Special instructions or notes..."></textarea>
+            <mat-icon matPrefix>note</mat-icon>
+            <mat-error *ngIf="orderForm.get('notes')?.invalid">
+              {{ getErrorMessage('notes') }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="form-actions">
+          <button mat-raised-button type="button" (click)="onCancel()" [disabled]="submitting">
+            Cancel
+          </button>
+          <button mat-raised-button color="primary" type="submit" [disabled]="submitting">
+            <mat-spinner *ngIf="submitting" diameter="20" class="button-spinner"></mat-spinner>
+            <span *ngIf="!submitting">
+              <mat-icon>save</mat-icon>
+              Create Order
+            </span>
+            <span *ngIf="submitting">Creating...</span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

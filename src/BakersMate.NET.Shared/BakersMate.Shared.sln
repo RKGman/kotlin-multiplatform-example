@@ -1,0 +1,40 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BakersMate.Core", "BakersMate.Core\BakersMate.Core.csproj", "{0CE8940E-571D-4035-8524-34A72E149FE3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BakersMate.Android", "BakersMate.Android\BakersMate.Android.csproj", "{8915212C-F3E2-4142-A85D-D9FEB50E107A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BakersMate.iOS", "BakersMate.iOS\BakersMate.iOS.csproj", "{B59E3CB9-967D-4265-9683-4D4BAE302AD5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BakersMate.Tests", "BakersMate.Tests\BakersMate.Tests.csproj", "{19F7EFF2-46ED-4C4D-9BD0-317084A61EBC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0CE8940E-571D-4035-8524-34A72E149FE3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0CE8940E-571D-4035-8524-34A72E149FE3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0CE8940E-571D-4035-8524-34A72E149FE3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0CE8940E-571D-4035-8524-34A72E149FE3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8915212C-F3E2-4142-A85D-D9FEB50E107A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8915212C-F3E2-4142-A85D-D9FEB50E107A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8915212C-F3E2-4142-A85D-D9FEB50E107A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8915212C-F3E2-4142-A85D-D9FEB50E107A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B59E3CB9-967D-4265-9683-4D4BAE302AD5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B59E3CB9-967D-4265-9683-4D4BAE302AD5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B59E3CB9-967D-4265-9683-4D4BAE302AD5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B59E3CB9-967D-4265-9683-4D4BAE302AD5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{19F7EFF2-46ED-4C4D-9BD0-317084A61EBC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{19F7EFF2-46ED-4C4D-9BD0-317084A61EBC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{19F7EFF2-46ED-4C4D-9BD0-317084A61EBC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{19F7EFF2-46ED-4C4D-9BD0-317084A61EBC}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

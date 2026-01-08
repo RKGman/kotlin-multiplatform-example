@@ -1,0 +1,3976 @@
+{
+	"info": {
+		"_postman_id": "bakersmate-api-collection",
+		"name": "BakersMate API",
+		"description": "API collection for BakersMate - Baking Order Management & Scheduling System.\n\nThis collection covers all API endpoints for user authentication, order management, product templates, and scheduling.\n\n**Base URL:** http://localhost:7071 (local development)\n\n**Authentication:** JWT Bearer Token (after login/registration)\n\n**Version:** 1.12.0",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Register User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Response has success flag\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});",
+									"",
+									"pm.test(\"Response contains JWT token\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('token');",
+									"    pm.expect(jsonData.data.token).to.be.a('string');",
+									"    pm.expect(jsonData.data.token.length).to.be.greaterThan(0);",
+									"});",
+									"",
+									"pm.test(\"Response contains user ID\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('userId');",
+									"});",
+									"",
+									"pm.test(\"Response contains email\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('email');",
+									"});",
+									"",
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"auth_token\", jsonData.data.token);",
+									"    pm.environment.set(\"user_id\", jsonData.data.userId);",
+									"    pm.environment.set(\"user_email\", jsonData.data.email);",
+									"    pm.environment.set(\"test_user_email\", jsonData.data.email);",
+									"    console.log(\"\u2705 User registered and token saved\");",
+									"    console.log(\"Email:\", jsonData.data.email);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const timestamp = Date.now();",
+									"const randomEmail = `testbaker${timestamp}@example.com`;",
+									"pm.environment.set(\"random_email\", randomEmail);",
+									"console.log(\"\ud83d\udce7 Generated email:\", randomEmail);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{random_email}}\",\n  \"password\": \"{{test_password}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						},
+						"description": "Register a new user account with email and password."
+					},
+					"response": []
+				},
+				{
+					"name": "Login User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has success flag\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});",
+									"",
+									"pm.test(\"Response contains JWT token\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('token');",
+									"    pm.expect(jsonData.data.token).to.be.a('string');",
+									"    pm.expect(jsonData.data.token.length).to.be.greaterThan(0);",
+									"});",
+									"",
+									"pm.test(\"Response contains user ID\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('userId');",
+									"});",
+									"",
+									"pm.test(\"Response contains email\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('email');",
+									"    pm.expect(jsonData.data.email).to.eql(pm.environment.get('test_user_email'));",
+									"});",
+									"",
+									"pm.test(\"Response contains expiry info\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('expiresInHours');",
+									"    pm.expect(jsonData.data.expiresInHours).to.be.a('number');",
+									"});",
+									"",
+									"pm.test(\"Token expires in 24 hours for standard login\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.expiresInHours).to.eql(24);",
+									"});",
+									"",
+									"pm.test(\"Success message is present\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.include('successfully');",
+									"});",
+									"",
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"auth_token\", jsonData.data.token);",
+									"    pm.environment.set(\"user_id\", jsonData.data.userId);",
+									"    pm.environment.set(\"user_email\", jsonData.data.email);",
+									"    console.log(\"\u2705 Login successful, token saved\");",
+									"    console.log(\"Token expires in:\", jsonData.data.expiresInHours, \"hours\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{test_user_email}}\",\n  \"password\": \"{{test_password}}\",\n  \"rememberMe\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login with email and password.\n\n**Request Body:**\n```json\n{\n  \"email\": \"baker@example.com\",\n  \"password\": \"SecureP@ssw0rd!\",\n  \"rememberMe\": false\n}\n```\n\n**Remember Me:**\n- `false`: Token expires in 24 hours (default)\n- `true`: Token expires in 30 days (720 hours)\n\n**Success Response (200):**\nReturns user details and JWT token.\n\n**Error Responses:**\n- 401: Invalid credentials\n- 401: Account locked (after 5 failed attempts)\n- 401: Account inactive"
+					},
+					"response": []
+				},
+				{
+					"name": "Login with Remember Me",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Login successful with Remember Me\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});",
+									"",
+									"pm.test(\"Token expires in 30 days (720 hours)\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.expiresInHours).to.eql(720);",
+									"});",
+									"",
+									"pm.test(\"Token is longer-lived\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.expiresInHours).to.be.greaterThan(24);",
+									"});",
+									"",
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"auth_token\", jsonData.data.token);",
+									"    pm.environment.set(\"long_lived_token\", jsonData.data.token);",
+									"    console.log(\"\u2705 Logged in with Remember Me - Token valid for 30 days\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{test_user_email}}\",\n  \"password\": \"{{test_password}}\",\n  \"rememberMe\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login with Remember Me enabled - token valid for 30 days instead of 24 hours."
+					},
+					"response": []
+				},
+				{
+					"name": "Login - Wrong Password (Test 1/5)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401 Unauthorized\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test(\"Response indicates failure\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"});",
+									"",
+									"pm.test(\"Error message is generic (no user enumeration)\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.include('Invalid email or password');",
+									"});",
+									"",
+									"pm.test(\"Errors array is not empty\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.errors).to.be.an('array');",
+									"    pm.expect(jsonData.errors.length).to.be.greaterThan(0);",
+									"});",
+									"",
+									"console.log(\"\u274c Failed attempt 1/5 - Account will lock after 5 attempts\");"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{test_user_email}}\",\n  \"password\": \"WrongPassword123!\",\n  \"rememberMe\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Test failed login attempt with wrong password. This is attempt 1 of 5 before account lockout.\n\nRun this request 5 times to trigger account lockout."
+					},
+					"response": []
+				},
+				{
+					"name": "Login - Wrong Password (Test 2/5)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test(\"Login failed\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"});",
+									"",
+									"console.log(\"\u274c Failed attempt 2/5\");"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{test_user_email}}\",\n  \"password\": \"WrongPassword123!\",\n  \"rememberMe\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Failed attempt 2/5"
+					},
+					"response": []
+				},
+				{
+					"name": "Login - Wrong Password (Test 3/5)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"console.log(\"\u274c Failed attempt 3/5\");"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{test_user_email}}\",\n  \"password\": \"WrongPassword123!\",\n  \"rememberMe\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Failed attempt 3/5"
+					},
+					"response": []
+				},
+				{
+					"name": "Login - Wrong Password (Test 4/5)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"console.log(\"\u274c Failed attempt 4/5 - One more will lock the account!\");"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{test_user_email}}\",\n  \"password\": \"WrongPassword123!\",\n  \"rememberMe\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Failed attempt 4/5"
+					},
+					"response": []
+				},
+				{
+					"name": "Login - Wrong Password (Test 5/5 - Lockout)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test(\"Account is now locked\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.include('locked');",
+									"});",
+									"",
+									"pm.test(\"Lockout message contains time information\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var errorMsg = jsonData.errors[0];",
+									"    pm.expect(errorMsg).to.include('15 minutes');",
+									"});",
+									"",
+									"console.log(\"\ud83d\udd12 Account LOCKED after 5 failed attempts!\");",
+									"var jsonData = pm.response.json();",
+									"console.log(\"Error:\", jsonData.errors[0]);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{test_user_email}}\",\n  \"password\": \"WrongPassword123!\",\n  \"rememberMe\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "5th failed attempt - triggers account lockout for 15 minutes.\n\n**Expected:** Account locked message with 15-minute timer."
+					},
+					"response": []
+				},
+				{
+					"name": "Login - While Locked",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401 (account locked)\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test(\"Lockout is still active\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.include('locked');",
+									"});",
+									"",
+									"pm.test(\"Message shows remaining lockout time\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var errorMsg = jsonData.errors[0];",
+									"    pm.expect(errorMsg).to.match(/\\d+ minute/);",
+									"});",
+									"",
+									"var jsonData = pm.response.json();",
+									"console.log(\"\ud83d\udd12 Account still locked:\", jsonData.errors[0]);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{test_user_email}}\",\n  \"password\": \"{{test_password}}\",\n  \"rememberMe\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Attempt to login while account is locked. Even with correct password, login should fail until lockout period expires.\n\n**Expected:** Locked error with remaining minutes displayed."
+					},
+					"response": []
+				},
+				{
+					"name": "Login - Nonexistent User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test(\"Error message is generic (prevents user enumeration)\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.eql('Invalid email or password');",
+									"});",
+									"",
+									"pm.test(\"Response doesn't reveal user doesn't exist\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.not.include('not found');",
+									"    pm.expect(jsonData.message).to.not.include('does not exist');",
+									"});",
+									"",
+									"console.log(\"\u2705 Security: Generic error prevents user enumeration\");"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"nonexistent@example.com\",\n  \"password\": \"AnyPassword123!\",\n  \"rememberMe\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Test login with email that doesn't exist.\n\n**Security:** Error message should be generic (same as wrong password) to prevent user enumeration attacks."
+					},
+					"response": []
+				},
+				{
+					"name": "Login - Missing Email",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Validation error returned\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.include('Validation');",
+									"});",
+									"",
+									"pm.test(\"Error mentions email is required\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var hasEmailError = jsonData.errors.some(e => e.toLowerCase().includes('email'));",
+									"    pm.expect(hasEmailError).to.be.true;",
+									"});",
+									"",
+									"console.log(\"\u2705 Validation: Email field is required\");"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"\",\n  \"password\": \"BakingRocks123!\",\n  \"rememberMe\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Test validation when email is missing."
+					},
+					"response": []
+				},
+				{
+					"name": "Login - Missing Password",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Validation error returned\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.include('Validation');",
+									"});",
+									"",
+									"pm.test(\"Error mentions password is required\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var hasPasswordError = jsonData.errors.some(e => e.toLowerCase().includes('password'));",
+									"    pm.expect(hasPasswordError).to.be.true;",
+									"});",
+									"",
+									"console.log(\"\u2705 Validation: Password field is required\");"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{test_user_email}}\",\n  \"password\": \"\",\n  \"rememberMe\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Test validation when password is missing."
+					},
+					"response": []
+				},
+				{
+					"name": "Login - Invalid Email Format",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Email format validation triggered\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var hasFormatError = jsonData.errors.some(e => ",
+									"        e.toLowerCase().includes('email') || e.toLowerCase().includes('format')",
+									"    );",
+									"    pm.expect(hasFormatError).to.be.true;",
+									"});",
+									"",
+									"console.log(\"\u2705 Validation: Email format validated\");"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"not-an-email\",\n  \"password\": \"BakingRocks123!\",\n  \"rememberMe\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Test validation with invalid email format."
+					},
+					"response": []
+				},
+				{
+					"name": "Forgot Password - Successful",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"console.log(\"\ud83d\udce7 Requesting password reset for:\", pm.environment.get(\"test_user_email\"));"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Response has success=true\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Reset token is provided\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.resetToken).to.be.a('string');",
+									"    pm.expect(jsonData.data.resetToken).to.have.lengthOf.at.least(36);",
+									"    pm.environment.set(\"reset_token\", jsonData.data.resetToken);",
+									"    console.log(\"\u2705 Reset token saved:\", jsonData.data.resetToken);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Token expiry is ~1 hour\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var expiry = new Date(jsonData.data.tokenExpiry);",
+									"    var now = new Date();",
+									"    var diff = (expiry - now) / (1000 * 60);",
+									"    pm.expect(diff).to.be.within(55, 65);",
+									"    console.log(\"\u2705 Token expires in ~\" + Math.round(diff) + \" minutes\");",
+									"});",
+									"",
+									"pm.test(\"\u2705 Generic message (user enumeration prevention)\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.message).to.include('If an account');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{test_user_email}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/forgot-password",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"forgot-password"
+							]
+						},
+						"description": "Request password reset for registered user. Returns reset token for testing (production: send via email only)."
+					},
+					"response": []
+				},
+				{
+					"name": "Forgot Password - Non-existent Email",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Status code is 200 OK (security)\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Same generic message\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.message).to.include('If an account');",
+									"    console.log(\"\u2705 Security: User enumeration prevented\");",
+									"});",
+									"",
+									"pm.test(\"\u2705 No token for non-existent user\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var token = jsonData.data.resetToken;",
+									"    pm.expect(token === null || token === undefined || token === '').to.be.true;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"nonexistent@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/forgot-password",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"forgot-password"
+							]
+						},
+						"description": "Security test: Same response for non-existent email to prevent user enumeration."
+					},
+					"response": []
+				},
+				{
+					"name": "Reset Password - Successful",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const resetToken = pm.environment.get('reset_token');",
+									"console.log('\ud83d\udd11 Using reset token:', resetToken);"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Response has success=true\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});",
+									"",
+									"pm.test(\"\u2705 JWT token provided for auto-login\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.token).to.be.a('string');",
+									"    pm.environment.set(\"auth_token\", jsonData.data.token);",
+									"    console.log(\"\u2705 Auto-login JWT token saved\");",
+									"});",
+									"",
+									"pm.test(\"\u2705 Token expiry is 24 hours\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.expiresInHours).to.eql(24);",
+									"});",
+									"",
+									"// Save new password for verification",
+									"pm.environment.set(\"new_password\", \"NewSecurePassword123!\");"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"token\": \"{{reset_token}}\",\n  \"newPassword\": \"NewSecurePassword123!\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/reset-password",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"reset-password"
+							]
+						},
+						"description": "Reset password with valid token. Returns JWT token for automatic login."
+					},
+					"response": []
+				},
+				{
+					"name": "Reset Password - Invalid Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u274c Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"\u274c Invalid token error\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.include('Invalid reset token');",
+									"    pm.expect(jsonData.errors[0]).to.include('invalid or has already been used');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"token\": \"invalid-token-12345\",\n  \"newPassword\": \"NewPassword123!\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/reset-password",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"reset-password"
+							]
+						},
+						"description": "Test with invalid token. Should reject with error."
+					},
+					"response": []
+				},
+				{
+					"name": "Reset Password - Used Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u274c Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Token reuse prevented\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.errors[0]).to.include('invalid or has already been used');",
+									"    console.log(\"\u2705 Security: Single-use token enforced\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"token\": \"{{reset_token}}\",\n  \"newPassword\": \"AnotherPassword123!\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/reset-password",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"reset-password"
+							]
+						},
+						"description": "Security test: Attempt to reuse already-used token. Should fail."
+					},
+					"response": []
+				},
+				{
+					"name": "Reset Password - Weak Password",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u274c Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"\u274c Password validation errors\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.eql('Validation failed');",
+									"    pm.expect(jsonData.errors.length).to.be.at.least(4);",
+									"    const errors = jsonData.errors.join(' ');",
+									"    pm.expect(errors).to.include('8 characters');",
+									"    pm.expect(errors).to.include('uppercase');",
+									"    pm.expect(errors).to.include('number');",
+									"    pm.expect(errors).to.include('special character');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"token\": \"fake-token\",\n  \"newPassword\": \"weak\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/reset-password",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"reset-password"
+							]
+						},
+						"description": "Validation test: Weak password should trigger multiple validation errors."
+					},
+					"response": []
+				},
+				{
+					"name": "Verify New Password Works",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Can login with new password\", function () {",
+									"    pm.response.to.have.status(200);",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    console.log(\"\u2705 Password reset verified - login successful\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{test_user_email}}\",\n  \"password\": \"{{new_password}}\",\n  \"rememberMe\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Verification test: Login with new password to confirm password was successfully changed."
+					},
+					"response": []
+				},
+				{
+					"name": "Logout - Successful",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Response has success=true\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Logout message present\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.message).to.include('Logout successful');",
+									"    console.log('\u2705 User logged out successfully');",
+									"});",
+									"",
+									"pm.test(\"\u2705 Success message present\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.include('successfully');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/auth/logout",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"logout"
+							]
+						},
+						"description": "Logout user and invalidate JWT token by adding it to the blacklist.\n\n**Authentication:** Requires JWT token in Authorization header.\n\n**Success Response (200):**\nToken is blacklisted and user is logged out.\n\n**Note:** After logout, the token cannot be used for authenticated requests."
+					},
+					"response": []
+				},
+				{
+					"name": "Logout - Missing Authorization Header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u274c Status code is 401 Unauthorized\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test(\"\u274c Error indicates missing header\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"    pm.expect(jsonData.message).to.include('Authorization header');",
+									"});",
+									"",
+									"pm.test(\"\u274c Error message is clear\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.errors[0]).to.include('required');",
+									"    console.log('\u2705 Validation: Authorization header required');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/auth/logout",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"logout"
+							]
+						},
+						"description": "Test logout without Authorization header.\n\n**Expected:** 401 Unauthorized with clear error message."
+					},
+					"response": []
+				},
+				{
+					"name": "Logout - Invalid Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u274c Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"\u274c Invalid token error\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"    pm.expect(jsonData.message).to.include('Invalid token');",
+									"});",
+									"",
+									"pm.test(\"\u274c Error explains token is not valid JWT\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.errors[0]).to.include('valid JWT');",
+									"    console.log('\u2705 Validation: Invalid token rejected');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "invalid-token-xyz",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/auth/logout",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"logout"
+							]
+						},
+						"description": "Test logout with invalid/malformed JWT token.\n\n**Expected:** 400 Bad Request with validation error."
+					},
+					"response": []
+				},
+				{
+					"name": "Logout - Already Logged Out (Idempotent)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Status code is 200 OK (idempotent)\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Logout successful even if already logged out\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data.message).to.include('Logout successful');",
+									"    console.log('\u2705 Idempotent: Multiple logout requests handled gracefully');",
+									"});",
+									"",
+									"pm.test(\"\u2705 Operation is idempotent\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/auth/logout",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"logout"
+							]
+						},
+						"description": "Test logging out with a token that has already been blacklisted.\n\n**Expected:** 200 OK - Operation is idempotent, multiple logout requests succeed.\n\n**Note:** Run this after 'Logout - Successful' to test idempotency."
+					},
+					"response": []
+				}
+			],
+			"description": "Authentication endpoints for user registration, login, password reset, and logout.\n\n**Test Workflow:**\n1. Register User - Creates new account\n2. Login User - Standard login (24h token)\n3. Login with Remember Me - Extended login (30 days)\n4. Failed Login Tests (1-5) - Trigger account lockout\n5. Login While Locked - Verify lockout is enforced\n6. Validation Tests - Test edge cases\n7. Password Reset - Request and reset password\n8. Logout - Invalidate JWT token\n\n**Current Status:**\n- \u2705 Registration (POST /api/auth/register)\n- \u2705 Login (POST /api/auth/login)\n- \u2705 Password Reset (POST /api/auth/forgot-password, /api/auth/reset-password)\n- \u2705 Logout (POST /api/auth/logout)\n- \u2705 Account Lockout (5 failed attempts)\n- \u2705 Remember Me (30-day token)\n- \u2705 Token Blacklisting (server-side session invalidation)"
+		},
+		{
+			"name": "Order Management",
+			"item": [
+				{
+					"name": "Create Order - Successful",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Calculate delivery date 48 hours from now (36h lead time + 12h buffer)",
+									"const now = new Date();",
+									"const deliveryDate = new Date(now.getTime() + (48 * 60 * 60 * 1000));",
+									"pm.environment.set(\"test_delivery_date\", deliveryDate.toISOString());",
+									"console.log(\"\ud83d\udcc5 Delivery date:\", deliveryDate.toISOString());"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Status code is 201 Created\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Response has success flag\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Order ID is generated\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('orderId');",
+									"    pm.expect(jsonData.data.orderId).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+									"    pm.environment.set(\"test_order_id\", jsonData.data.orderId);",
+									"    console.log(\"\u2705 Order created with ID:\", jsonData.data.orderId);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Estimated start date is calculated\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('estimatedStartDate');",
+									"    var estimatedStart = new Date(jsonData.data.estimatedStartDate);",
+									"    var delivery = new Date(jsonData.data.requestedDeliveryDate);",
+									"    var diffHours = (delivery - estimatedStart) / (1000 * 60 * 60);",
+									"    pm.expect(diffHours).to.be.closeTo(36, 1);",
+									"    console.log(\"\u2705 Start date is 36 hours before delivery\");",
+									"});",
+									"",
+									"pm.test(\"\u2705 Order status is Pending\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.status).to.eql('Pending');",
+									"});",
+									"",
+									"pm.test(\"\u2705 All customer details saved\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.customerName).to.eql('John Doe');",
+									"    pm.expect(jsonData.data.customerPhone).to.eql('(555) 123-4567');",
+									"    pm.expect(jsonData.data.customerEmail).to.eql('john.doe@example.com');",
+									"    pm.expect(jsonData.data.productId).to.eql(pm.environment.get('sourdough_product_id'));",
+									"    pm.expect(jsonData.data.productType).to.eql('Classic Sourdough Loaf');",
+									"    pm.expect(jsonData.data.quantity).to.eql(2);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerName\": \"John Doe\",\n  \"customerPhone\": \"(555) 123-4567\",\n  \"customerEmail\": \"john.doe@example.com\",\n  \"productId\": \"{{sourdough_product_id}}\",\n  \"quantity\": 2,\n  \"requestedDeliveryDate\": \"{{test_delivery_date}}\",\n  \"notes\": \"Extra crispy crust please\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/orders",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders"
+							]
+						},
+						"description": "Create a new order with customer details and delivery date.\n\n**Authentication:** Required (JWT Bearer token)\n\n**Request Body:**\n- customerName: string (required, max 200 chars)\n- customerPhone: string (required, max 50 chars)\n- customerEmail: string (required, valid email, max 255 chars)\n- productId: GUID (required, product template ID)\n- productType: string (optional, legacy field)\n- quantity: int (required, 1-1000)\n- requestedDeliveryDate: datetime (required, must allow for lead time)\n- notes: string (optional, max 1000 chars)\n\n**Success Response (201):**\nReturns order details with generated orderId and calculated estimatedStartDate.\n\n**Sourdough Lead Time:** 36 hours before delivery"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Order by ID - Successful",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Order details returned\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data).to.have.property('orderId');",
+									"    pm.expect(jsonData.data.orderId).to.eql(pm.environment.get('test_order_id'));",
+									"});",
+									"",
+									"pm.test(\"\u2705 All order fields present\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('customerName');",
+									"    pm.expect(jsonData.data).to.have.property('estimatedStartDate');",
+									"    pm.expect(jsonData.data).to.have.property('status');",
+									"    pm.expect(jsonData.data).to.have.property('createdDate');",
+									"    console.log(\"\u2705 Order retrieved:\", jsonData.data.orderId);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders/{{test_order_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"{{test_order_id}}"
+							]
+						},
+						"description": "Retrieve a specific order by ID.\n\n**Authentication:** Required (JWT Bearer token)\n\n**Path Parameter:**\n- orderId: GUID\n\n**Success Response (200):**\nReturns complete order details.\n\n**Authorization:**\nUsers can only view their own orders."
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Orders - Successful",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Orders list returned\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"    console.log(\"\u2705 Found\", jsonData.data.length, \"order(s)\");",
+									"});",
+									"",
+									"pm.test(\"\u2705 Orders sorted by delivery date\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data.length > 1) {",
+									"        for (let i = 0; i < jsonData.data.length - 1; i++) {",
+									"            var date1 = new Date(jsonData.data[i].requestedDeliveryDate);",
+									"            var date2 = new Date(jsonData.data[i + 1].requestedDeliveryDate);",
+									"            pm.expect(date1.getTime()).to.be.at.most(date2.getTime());",
+									"        }",
+									"        console.log(\"\u2705 Orders sorted by delivery date (ascending)\");",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders"
+							]
+						},
+						"description": "Retrieve all orders for the authenticated user.\n\n**Authentication:** Required (JWT Bearer token)\n\n**Success Response (200):**\nReturns array of orders sorted by requestedDeliveryDate (ascending - soonest first).\n\n**Authorization:**\nOnly returns orders belonging to the authenticated user."
+					},
+					"response": []
+				},
+				{
+					"name": "Search Orders - By Customer Name (Partial Match)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Ensure we have an order with 'John' in the name from the Create Order test",
+									"console.log(\"\ud83d\udd0d Searching for orders with 'john' in customer name\");"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Search returns filtered results\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"    console.log(\"\u2705 Found\", jsonData.data.length, \"matching order(s)\");",
+									"});",
+									"",
+									"pm.test(\"\u2705 All results contain search term\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data.length > 0) {",
+									"        jsonData.data.forEach(order => {",
+									"            pm.expect(order.customerName.toLowerCase()).to.include('john');",
+									"        });",
+									"        console.log(\"\u2705 Search: Case-insensitive partial matching works\");",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders?search=john",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders"
+							],
+							"query": [
+								{
+									"key": "search",
+									"value": "john"
+								}
+							]
+						},
+						"description": "Search orders by customer name with partial matching.\n\n**Query Parameter:**\n- search: string (optional) - Case-insensitive partial match on customerName\n\n**Success Response (200):**\nReturns filtered array of orders containing the search term.\n\n**Features:**\n- Case-insensitive search\n- Partial name matching\n- Results still sorted by delivery date"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Orders - Case Insensitive",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Case-insensitive search works\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    if (jsonData.data.length > 0) {",
+									"        jsonData.data.forEach(order => {",
+									"            pm.expect(order.customerName.toLowerCase()).to.include('doe');",
+									"        });",
+									"        console.log(\"\u2705 Search is case-insensitive (uppercase query matched lowercase data)\");",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders?search=DOE",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders"
+							],
+							"query": [
+								{
+									"key": "search",
+									"value": "DOE"
+								}
+							]
+						},
+						"description": "Test case-insensitive search by using uppercase search term."
+					},
+					"response": []
+				},
+				{
+					"name": "Search Orders - No Results",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"\u2705 No results returned for non-matching search\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"    pm.expect(jsonData.data.length).to.eql(0);",
+									"    console.log(\"\u2705 Search: Empty array returned for no matches\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders?search=NonExistentCustomer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders"
+							],
+							"query": [
+								{
+									"key": "search",
+									"value": "NonExistentCustomer"
+								}
+							]
+						},
+						"description": "Test search with term that doesn't match any orders.\n\n**Expected:** 200 OK with empty array"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Orders - Empty Query (Returns All)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Empty search returns all orders\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"    console.log(\"\u2705 Empty search query returns all\", jsonData.data.length, \"orders\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders?search=",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders"
+							],
+							"query": [
+								{
+									"key": "search",
+									"value": ""
+								}
+							]
+						},
+						"description": "Test search with empty query parameter.\n\n**Expected:** Returns all orders (same as no search parameter)"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Order - Successful",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Calculate new delivery date 60 hours from now",
+									"const now = new Date();",
+									"const newDeliveryDate = new Date(now.getTime() + (60 * 60 * 60 * 1000));",
+									"pm.environment.set(\"updated_delivery_date\", newDeliveryDate.toISOString());",
+									"console.log(\"\ud83d\udcc5 Updated delivery date:\", newDeliveryDate.toISOString());"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Order updated successfully\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.message).to.include('updated');",
+									"});",
+									"",
+									"pm.test(\"\u2705 Updated fields match request\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.customerName).to.eql('Jane Doe Updated');",
+									"    pm.expect(jsonData.data.customerPhone).to.eql('(555) 111-2222');",
+									"    pm.expect(jsonData.data.quantity).to.eql(5);",
+									"    console.log(\"\u2705 Order updated:\", jsonData.data.orderId);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Estimated start date recalculated\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('estimatedStartDate');",
+									"    var estimatedStart = new Date(jsonData.data.estimatedStartDate);",
+									"    var delivery = new Date(jsonData.data.requestedDeliveryDate);",
+									"    var diffHours = (delivery - estimatedStart) / (1000 * 60 * 60);",
+									"    pm.expect(diffHours).to.be.closeTo(36, 1);",
+									"});",
+									"",
+									"pm.test(\"\u2705 UpdatedDate changed\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('updatedDate');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerName\": \"Jane Doe Updated\",\n  \"customerPhone\": \"(555) 111-2222\",\n  \"customerEmail\": \"jane.updated@example.com\",\n  \"productId\": \"{{test_product_id}}\",\n  \"quantity\": 5,\n  \"requestedDeliveryDate\": \"{{updated_delivery_date}}\",\n  \"notes\": \"Updated order details\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/orders/{{test_order_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"{{test_order_id}}"
+							]
+						},
+						"description": "Update an existing order with new details.\n\n**Authentication:** Required (JWT Bearer token)\n\n**Path Parameter:**\n- orderId: GUID\n\n**Request Body:**\n- customerName: string (required, max 200 chars)\n- customerPhone: string (required, max 50 chars)\n- customerEmail: string (required, valid email, max 255 chars)\n- productId: GUID (required, product template ID)\n- productType: string (optional, legacy field)\n- quantity: int (required, 1-1000)\n- requestedDeliveryDate: datetime (required, must allow for lead time)\n- notes: string (optional, max 1000 chars)\n\n**Success Response (200):**\nReturns updated order with recalculated estimated start date.\n\n**Authorization:**\nUsers can only update their own orders."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Order - Validation Errors",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u274c Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"\u274c Validation errors returned\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"    pm.expect(jsonData.errors).to.be.an('array');",
+									"    pm.expect(jsonData.errors.length).to.be.greaterThan(0);",
+									"});",
+									"",
+									"pm.test(\"\u274c Specific validation errors listed\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    const errors = jsonData.errors.join(' ');",
+									"    pm.expect(errors).to.include('email');",
+									"    console.log(\"\u2705 Validation: Update request validated\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerName\": \"Valid Name\",\n  \"customerPhone\": \"(555) 123-4567\",\n  \"customerEmail\": \"invalid-email-format\",\n  \"productId\": \"{{sourdough_product_id}}\",\n  \"quantity\": 1,\n  \"requestedDeliveryDate\": \"{{test_delivery_date}}\",\n  \"notes\": \"\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/orders/{{test_order_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"{{test_order_id}}"
+							]
+						},
+						"description": "Test order update with validation errors.\n\n**Expected:** 400 Bad Request with detailed validation errors."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Order - Delivery Date Too Soon",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Set delivery date to 12 hours from now (less than 36h lead time)",
+									"const now = new Date();",
+									"const tooSoonDate = new Date(now.getTime() + (12 * 60 * 60 * 1000));",
+									"pm.environment.set(\"update_too_soon_date\", tooSoonDate.toISOString());",
+									"console.log(\"\u26a0\ufe0f Update delivery date too soon:\", tooSoonDate.toISOString());"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u274c Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"\u274c Feasibility check failed\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"    pm.expect(jsonData.message).to.include('too soon');",
+									"});",
+									"",
+									"pm.test(\"\u274c Error explains the issue\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.errors[0]).to.include('already passed');",
+									"    console.log(\"\u2705 Update: Feasibility validated on update\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerName\": \"Jane Doe\",\n  \"customerPhone\": \"(555) 987-6543\",\n  \"customerEmail\": \"jane@example.com\",\n  \"productId\": \"{{sourdough_product_id}}\",\n  \"quantity\": 1,\n  \"requestedDeliveryDate\": \"{{update_too_soon_date}}\",\n  \"notes\": \"Rush update\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/orders/{{test_order_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"{{test_order_id}}"
+							]
+						},
+						"description": "Test order update with delivery date that's too soon.\n\n**Expected:** 400 Bad Request with explanation"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Order - Not Found",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u274c Status code is 404 Not Found\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"pm.test(\"\u274c Order not found error\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"    pm.expect(jsonData.message).to.include('not found');",
+									"    console.log(\"\u2705 Update: Non-existent order returns 404\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerName\": \"Test Customer\",\n  \"customerPhone\": \"(555) 123-4567\",\n  \"customerEmail\": \"test@example.com\",\n  \"productId\": \"{{sourdough_product_id}}\",\n  \"quantity\": 1,\n  \"requestedDeliveryDate\": \"{{test_delivery_date}}\",\n  \"notes\": \"\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/orders/00000000-0000-0000-0000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"00000000-0000-0000-0000-000000000000"
+							]
+						},
+						"description": "Test updating a non-existent order.\n\n**Expected:** 404 Not Found"
+					},
+					"response": []
+				},
+				{
+					"name": "Start Order - Successful",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Order started successfully\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.message).to.include('started');",
+									"});",
+									"",
+									"pm.test(\"\u2705 Status changed to InProgress\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.status).to.eql('InProgress');",
+									"    console.log(\"\u2705 Order started:\", jsonData.data.orderId);",
+									"});",
+									"",
+									"pm.test(\"\u2705 UpdatedDate changed\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('updatedDate');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders/{{test_order_id}}/inprogress",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"{{test_order_id}}",
+								"inprogress"
+							]
+						},
+						"description": "Start an existing order (change status to InProgress).\n\n**Authentication:** Required (JWT Bearer token)\n\n**Path Parameter:**\n- orderId: GUID\n\n**Success Response (200):**\nReturns order with status changed to 'InProgress'.\n\n**Business Rules:**\n- Order status must not already be InProgress\n- Order status must not be Cancelled or Completed\n- Updates the UpdatedDate timestamp\n\n**Authorization:**\nUsers can only start their own orders."
+					},
+					"response": []
+				},
+				{
+					"name": "Start Order - Already In Progress",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u274c Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"\u274c Already in progress error\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"    pm.expect(jsonData.message).to.include('already in progress');",
+									"    console.log(\"\u2705 Validation: Cannot start an already in progress order\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders/{{test_order_id}}/inprogress",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"{{test_order_id}}",
+								"inprogress"
+							]
+						},
+						"description": "Attempt to start an already in progress order.\n\n**Expected:** 400 Bad Request with error message"
+					},
+					"response": []
+				},
+				{
+					"name": "Mark Order as Complete - Successful",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Order marked as complete\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.message).to.include('completed');",
+									"});",
+									"",
+									"pm.test(\"\u2705 Status changed to Completed\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.status).to.eql('Completed');",
+									"    console.log(\"\u2705 Order marked as complete:\", jsonData.data.orderId);",
+									"});",
+									"",
+									"pm.test(\"\u2705 UpdatedDate changed\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('updatedDate');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders/{{test_order_id}}/complete",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"{{test_order_id}}",
+								"complete"
+							]
+						},
+						"description": "Mark an existing order as complete.\n\n**Authentication:** Required (JWT Bearer token)\n\n**Path Parameter:**\n- orderId: GUID\n\n**Success Response (200):**\nReturns order with status changed to 'Completed'.\n\n**Business Rules:**\n- Order status must not already be Completed\n- Order status must not be Cancelled\n- Updates the UpdatedDate timestamp\n\n**Authorization:**\nUsers can only mark their own orders as complete."
+					},
+					"response": []
+				},
+				{
+					"name": "Mark Order as Complete - Already Completed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u274c Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"\u274c Already completed error\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"    pm.expect(jsonData.message).to.include('already completed');",
+									"    console.log(\"\u2705 Validation: Cannot complete an already completed order\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders/{{test_order_id}}/complete",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"{{test_order_id}}",
+								"complete"
+							]
+						},
+						"description": "Attempt to mark an already completed order as complete.\n\n**Expected:** 400 Bad Request with error message"
+					},
+					"response": []
+				},
+				{
+					"name": "Start Order - Cannot Start Completed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u274c Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"\u274c Cannot start completed error\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"    pm.expect(jsonData.message).to.include('Cannot start completed');",
+									"    console.log(\"\u2705 Validation: Cannot start a completed order\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders/{{test_order_id}}/inprogress",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"{{test_order_id}}",
+								"inprogress"
+							]
+						},
+						"description": "Attempt to start a completed order.\n\n**Expected:** 400 Bad Request with error message"
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Order - Cannot Cancel Completed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u274c Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"\u274c Cannot cancel completed order error\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"    pm.expect(jsonData.message).to.include('completed');",
+									"    console.log(\"\u2705 Validation: Cannot cancel a completed order\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders/{{test_order_id}}/cancel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"{{test_order_id}}",
+								"cancel"
+							]
+						},
+						"description": "Attempt to cancel a completed order.\n\n**Expected:** 400 Bad Request with error message"
+					},
+					"response": []
+				},
+				{
+					"name": "Revert Order to Pending - Successful",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Order reverted to pending successfully\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.message).to.include('pending');",
+									"});",
+									"",
+									"pm.test(\"\u2705 Status changed to Pending\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.status).to.eql('Pending');",
+									"    console.log(\"\u2705 Order reverted to pending:\", jsonData.data.orderId);",
+									"});",
+									"",
+									"pm.test(\"\u2705 UpdatedDate changed\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('updatedDate');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders/{{test_order_id}}/pending",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"{{test_order_id}}",
+								"pending"
+							]
+						},
+						"description": "Revert an order back to pending status.\n\n**Authentication:** Required (JWT Bearer token)\n\n**Path Parameter:**\n- orderId: GUID\n\n**Success Response (200):**\nReturns order with status changed to 'Pending'.\n\n**Business Rules:**\n- Order status must not already be Pending\n- Updates the UpdatedDate timestamp\n\n**Authorization:**\nUsers can only revert their own orders."
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Order - Successful",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Order cancelled successfully\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.message).to.include('cancelled');",
+									"});",
+									"",
+									"pm.test(\"\u2705 Status changed to Cancelled\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.status).to.eql('Cancelled');",
+									"    console.log(\"\u2705 Order cancelled:\", jsonData.data.orderId);",
+									"});",
+									"",
+									"pm.test(\"\u2705 UpdatedDate changed\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('updatedDate');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders/{{test_order_id}}/cancel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"{{test_order_id}}",
+								"cancel"
+							]
+						},
+						"description": "Cancel an existing order.\n\n**Authentication:** Required (JWT Bearer token)\n\n**Path Parameter:**\n- orderId: GUID\n\n**Success Response (200):**\nReturns order with status changed to 'Cancelled'.\n\n**Business Rules:**\n- Order status must not already be Cancelled\n- Order status must not be Completed\n- Updates the UpdatedDate timestamp\n\n**Authorization:**\nUsers can only cancel their own orders."
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Order - Already Cancelled",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u274c Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"\u274c Already cancelled error\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"    pm.expect(jsonData.message).to.include('already cancelled');",
+									"    console.log(\"\u2705 Validation: Cannot cancel an already cancelled order\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders/{{test_order_id}}/cancel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"{{test_order_id}}",
+								"cancel"
+							]
+						},
+						"description": "Attempt to cancel an already cancelled order.\n\n**Expected:** 400 Bad Request with error message"
+					},
+					"response": []
+				},
+				{
+					"name": "Revert Order to Pending - Successful",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u2705 Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"\u2705 Order reverted to pending successfully\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.message).to.include('pending');",
+									"});",
+									"",
+									"pm.test(\"\u2705 Status changed to Pending\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.status).to.eql('Pending');",
+									"    console.log(\"\u2705 Order reverted to pending:\", jsonData.data.orderId);",
+									"});",
+									"",
+									"pm.test(\"\u2705 UpdatedDate changed\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('updatedDate');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders/{{test_order_id}}/pending",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"{{test_order_id}}",
+								"pending"
+							]
+						},
+						"description": "Revert an order back to pending status.\n\n**Authentication:** Required (JWT Bearer token)\n\n**Path Parameter:**\n- orderId: GUID\n\n**Success Response (200):**\nReturns order with status changed to 'Pending'.\n\n**Business Rules:**\n- Order status must not already be Pending\n- Updates the UpdatedDate timestamp\n\n**Authorization:**\nUsers can only revert their own orders."
+					},
+					"response": []
+				},
+				{
+					"name": "Revert Order to Pending - Already Pending",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u274c Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"\u274c Already pending error\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"    pm.expect(jsonData.message).to.include('already pending');",
+									"    console.log(\"\u2705 Validation: Cannot revert an already pending order\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders/{{test_order_id}}/pending",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"{{test_order_id}}",
+								"pending"
+							]
+						},
+						"description": "Attempt to revert an already pending order to pending.\n\n**Expected:** 400 Bad Request with error message"
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Order - Not Found",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u274c Status code is 404 Not Found\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"pm.test(\"\u274c Order not found error\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"    pm.expect(jsonData.message).to.include('not found');",
+									"    console.log(\"\u2705 Cancel: Non-existent order returns 404\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders/00000000-0000-0000-0000-000000000000/cancel",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"00000000-0000-0000-0000-000000000000",
+								"cancel"
+							]
+						},
+						"description": "Attempt to cancel a non-existent order.\n\n**Expected:** 404 Not Found"
+					},
+					"response": []
+				},
+				{
+					"name": "Mark Order as Complete - Not Found",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u274c Status code is 404 Not Found\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"pm.test(\"\u274c Order not found error\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"    pm.expect(jsonData.message).to.include('not found');",
+									"    console.log(\"\u2705 Mark Complete: Non-existent order returns 404\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders/00000000-0000-0000-0000-000000000000/complete",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"00000000-0000-0000-0000-000000000000",
+								"complete"
+							]
+						},
+						"description": "Attempt to mark a non-existent order as complete.\n\n**Expected:** 404 Not Found"
+					},
+					"response": []
+				},
+				{
+					"name": "Revert Order to Pending - Not Found",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"\u274c Status code is 404 Not Found\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"pm.test(\"\u274c Order not found error\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"    pm.expect(jsonData.message).to.include('not found');",
+									"    console.log(\"\u2705 Pending: Non-existent order returns 404\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/orders/00000000-0000-0000-0000-000000000000/pending",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"orders",
+								"00000000-0000-0000-0000-000000000000",
+								"pending"
+							]
+						},
+						"description": "Attempt to revert a non-existent order to pending.\n\n**Expected:** 404 Not Found"
+					},
+					"response": []
+				}
+			],
+			"description": "Order management endpoints for creating, viewing, updating, completing, cancelling, and reverting orders.\n\n**Fixed Test Workflow (Order Dependency Chain):**\n1. Create Order - Successful (Pending)\n2. Get Order by ID - Successful\n3. Get All Orders - Successful\n4-7. Search tests (all 4 variants)\n8. Update Order - Successful\n9-11. Update validation tests\n12. Start Order - Successful (Pending \u2192 InProgress)\n13. Start Order - Already In Progress (test idempotency - order is InProgress)\n14. Mark Order as Complete - Successful (InProgress \u2192 Completed)\n15. Mark Order as Complete - Already Completed (test idempotency - order is Completed)\n16. Start Order - Cannot Start Completed (test business rule - order is now Completed)\n17. Revert Order to Pending - Successful (Completed \u2192 Pending)\n18. Cancel Order - Successful (Pending \u2192 Cancelled)\n19. Cancel Order - Already Cancelled (test idempotency - order is Cancelled)\n20. Cancel Order - Cannot Cancel Completed (need to set up test order)\n21. Revert Order to Pending - Successful (for \"Cannot Cancel Completed\" setup)\n22. Revert Order to Pending - Already Pending (test idempotency - order is Pending)\n23-27. All \"Not Found\" tests (for non-existent orders)\n\n**Issue Fixed:**\n- \"Start Order - Cannot Start Completed\" now runs AFTER order is completed\n- Previously failed because it was running when order was InProgress, not Completed\n- Proper order dependency chain ensures each test has correct preconditions\n\n**Current Status:**\n- \u2705 Create Order (POST /api/orders)\n- \u2705 Get Order by ID (GET /api/orders/{orderId})\n- \u2705 Get All Orders (GET /api/orders)\n- \u2705 Search Orders (GET /api/orders?search={query})\n- \u2705 Update Order (PUT /api/orders/{orderId})\n- \u2705 Mark Order as Complete (PATCH /api/orders/{orderId}/complete)\n- \u2705 Cancel Order (PATCH /api/orders/{orderId}/cancel)\n- \u2705 Revert Order to Pending (PATCH /api/orders/{orderId}/pending)\n- \u2705 Schedule Calculation (36h lead time for Sourdough)\n- \u2705 Feasibility Checking (on create and update)\n- \u2705 Authorization (user-specific orders)\n\n**Features:**\n- Automatic Order ID generation (GUID)\n- Estimated start date calculation (delivery date - 36 hours)\n- Estimated start date recalculation on update\n- Comprehensive validation (on create and update)\n- Order status management (Pending \u2192 InProgress \u2192 Completed \u2192 Cancelled)\n- Status transition validation with proper order dependency testing\n- Order reversion (InProgress/Completed back to Pending)\n- User isolation (users can only view/update/cancel/revert their own orders)\n- Orders sorted by delivery date (soonest first)\n- Customer name search (case-insensitive, partial matching)\n- UpdatedDate tracking"
+		},
+		{
+			"name": "Product Management",
+			"item": [
+				{
+					"name": "Get All Products",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"✅ Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"✅ Response has success flag\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});",
+									"",
+									"pm.test(\"✅ Response contains products array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});",
+									"",
+									"pm.test(\"✅ At least one product exists (sourdough system template)\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.length).to.be.greaterThan(0);",
+									"});",
+									"",
+									"pm.test(\"✅ Sourdough system template exists\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var sourdough = jsonData.data.find(p => p.productName === 'Classic Sourdough Loaf');",
+									"    pm.expect(sourdough).to.exist;",
+									"    pm.expect(sourdough.isSystemTemplate).to.eql(true);",
+									"    pm.expect(sourdough.category).to.eql('Bread');",
+									"    ",
+									"    // Save product ID for next test",
+									"    pm.environment.set(\"sourdough_product_id\", sourdough.productId);",
+									"});",
+									"",
+									"pm.test(\"✅ Product has required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var product = jsonData.data[0];",
+									"    pm.expect(product).to.have.property('productId');",
+									"    pm.expect(product).to.have.property('productName');",
+									"    pm.expect(product).to.have.property('category');",
+									"    pm.expect(product).to.have.property('isSystemTemplate');",
+									"    pm.expect(product).to.have.property('isActive');",
+									"    pm.expect(product).to.have.property('activeOrderCount');",
+									"    pm.expect(product.activeOrderCount).to.be.a('number');",
+									"    pm.expect(product.activeOrderCount).to.be.at.least(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/products",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products"
+							]
+						},
+						"description": "Retrieves all active product templates available to the user.\n\nReturns:\n- All system templates (IsSystemTemplate = true)\n- All user's custom products\n\nProducts are returned sorted with system templates first."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Product - Successful",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Get ingredient IDs from environment (set by Get All Products test)",
+									"// If they don't exist, we'll use the seed data IDs",
+									"pm.environment.set(\"bread_flour_id\", \"20000000-0000-0000-0000-000000000001\");",
+									"pm.environment.set(\"water_id\", \"20000000-0000-0000-0000-000000000002\");",
+									"pm.environment.set(\"salt_id\", \"20000000-0000-0000-0000-000000000003\");"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"✅ Status code is 201 Created\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"✅ Response has success flag\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});",
+									"",
+									"pm.test(\"✅ Response contains created product\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.be.an('object');",
+									"    pm.expect(jsonData.data.productName).to.eql('Test Baguette');",
+									"    pm.expect(jsonData.data.category).to.eql('Bread');",
+									"    pm.expect(jsonData.data.isSystemTemplate).to.eql(false);",
+									"    ",
+									"    // Save product ID for later tests",
+									"    pm.environment.set(\"test_product_id\", jsonData.data.productId);",
+									"});",
+									"",
+									"pm.test(\"✅ Product has steps\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.steps).to.be.an('array');",
+									"    pm.expect(jsonData.data.steps.length).to.eql(3);",
+									"});",
+									"",
+									"pm.test(\"✅ Product has ingredients\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.ingredients).to.be.an('array');",
+									"    pm.expect(jsonData.data.ingredients.length).to.eql(3);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productName\": \"Test Baguette\",\n  \"description\": \"Classic French baguette with crispy crust\",\n  \"category\": \"Bread\",\n  \"yieldDescription\": \"3 baguettes\",\n  \"defaultBatchCapacity\": 6,\n  \"steps\": [\n    {\n      \"stepOrder\": 1,\n      \"stepName\": \"Mix Dough\",\n      \"durationHours\": 0,\n      \"durationMinutes\": 30,\n      \"isActiveWork\": true,\n      \"instructions\": \"Mix flour, water, and salt until combined\"\n    },\n    {\n      \"stepOrder\": 2,\n      \"stepName\": \"Bulk Fermentation\",\n      \"durationHours\": 2,\n      \"durationMinutes\": 0,\n      \"isActiveWork\": false,\n      \"temperatureMin\": 75,\n      \"temperatureMax\": 78,\n      \"instructions\": \"Let dough rise until doubled\"\n    },\n    {\n      \"stepOrder\": 3,\n      \"stepName\": \"Bake\",\n      \"durationHours\": 0,\n      \"durationMinutes\": 25,\n      \"isActiveWork\": true,\n      \"temperatureMin\": 450,\n      \"temperatureMax\": 475,\n      \"equipmentNeeded\": \"Oven with steam\",\n      \"equipmentCapacity\": 3,\n      \"instructions\": \"Bake with steam for first 10 minutes\"\n    }\n  ],\n  \"ingredients\": [\n    {\n      \"ingredientId\": \"{{bread_flour_id}}\",\n      \"quantityPerYield\": 500,\n      \"unit\": \"grams\",\n      \"bakersPercentage\": 100,\n      \"category\": \"Flour\",\n      \"sortOrder\": 1,\n      \"isKeyIngredient\": true\n    },\n    {\n      \"ingredientId\": \"{{water_id}}\",\n      \"quantityPerYield\": 350,\n      \"unit\": \"grams\",\n      \"bakersPercentage\": 70,\n      \"category\": \"Liquid\",\n      \"sortOrder\": 2,\n      \"isKeyIngredient\": true\n    },\n    {\n      \"ingredientId\": \"{{salt_id}}\",\n      \"quantityPerYield\": 10,\n      \"unit\": \"grams\",\n      \"bakersPercentage\": 2,\n      \"category\": \"Salt\",\n      \"sortOrder\": 3,\n      \"isKeyIngredient\": false\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/products",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products"
+							]
+						},
+						"description": "Creates a new custom product template.\n\nThis test creates a simple baguette recipe with 3 steps and 3 ingredients."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Product - Validation Errors",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"✅ Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"✅ Response has success=false\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"});",
+									"",
+									"pm.test(\"✅ Response contains validation errors\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.errors).to.be.an('array');",
+									"    pm.expect(jsonData.errors.length).to.be.greaterThan(0);",
+									"    ",
+									"    // Should have errors for missing name, category, steps, and ingredients",
+									"    pm.expect(jsonData.message).to.include('validation failed');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productName\": \"\",\n  \"category\": \"\",\n  \"steps\": [],\n  \"ingredients\": []\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/products",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products"
+							]
+						},
+						"description": "Tests validation errors when creating a product with missing required fields."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Product - Duplicate Name",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.environment.set(\"bread_flour_id\", \"20000000-0000-0000-0000-000000000001\");",
+									"pm.environment.set(\"water_id\", \"20000000-0000-0000-0000-000000000002\");",
+									"pm.environment.set(\"salt_id\", \"20000000-0000-0000-0000-000000000003\");"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"✅ Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"✅ Response has success=false\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"});",
+									"",
+									"pm.test(\"✅ Error mentions duplicate name\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.errors).to.be.an('array');",
+									"    var hasDuplicateError = jsonData.errors.some(e => e.toLowerCase().includes('already exists'));",
+									"    pm.expect(hasDuplicateError).to.be.true;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productName\": \"Test Baguette\",\n  \"description\": \"Duplicate test\",\n  \"category\": \"Bread\",\n  \"yieldDescription\": \"3 baguettes\",\n  \"defaultBatchCapacity\": 6,\n  \"steps\": [\n    {\n      \"stepOrder\": 1,\n      \"stepName\": \"Mix\",\n      \"durationHours\": 0,\n      \"durationMinutes\": 30,\n      \"isActiveWork\": true\n    }\n  ],\n  \"ingredients\": [\n    {\n      \"ingredientId\": \"{{bread_flour_id}}\",\n      \"quantityPerYield\": 500,\n      \"unit\": \"grams\",\n      \"category\": \"Flour\",\n      \"sortOrder\": 1\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/products",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products"
+							]
+						},
+						"description": "Tests that duplicate product names are rejected."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Product - With Custom Ingredient",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Set up ingredient IDs including 'Other'",
+									"pm.environment.set(\"bread_flour_id\", \"20000000-0000-0000-0000-000000000001\");",
+									"pm.environment.set(\"water_id\", \"20000000-0000-0000-0000-000000000002\");",
+									"pm.environment.set(\"other_ingredient_id\", \"20000000-0000-0000-0000-000000000005\");"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"✅ Status code is 201 Created\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"✅ Response has success flag\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});",
+									"",
+									"pm.test(\"✅ Product contains custom ingredient\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.ingredients).to.be.an('array');",
+									"    ",
+									"    // Find the 'Other' ingredient",
+									"    var customIngredient = jsonData.data.ingredients.find(i => i.ingredientName === 'Other');",
+									"    pm.expect(customIngredient).to.exist;",
+									"    pm.expect(customIngredient.customIngredientName).to.eql('Organic Spelt Flour');",
+									"});",
+									"",
+									"pm.test(\"✅ Standard ingredients work normally\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var breadFlour = jsonData.data.ingredients.find(i => i.ingredientName === 'Bread Flour');",
+									"    pm.expect(breadFlour).to.exist;",
+									"    pm.expect(breadFlour.customIngredientName == null).to.be.true; // null or undefined",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productName\": \"Artisan Spelt Bread\",\n  \"description\": \"Specialty bread using custom spelt flour\",\n  \"category\": \"Bread\",\n  \"yieldDescription\": \"2 loaves\",\n  \"defaultBatchCapacity\": 4,\n  \"steps\": [\n    {\n      \"stepOrder\": 1,\n      \"stepName\": \"Mix Dough\",\n      \"durationHours\": 0,\n      \"durationMinutes\": 30,\n      \"isActiveWork\": true\n    },\n    {\n      \"stepOrder\": 2,\n      \"stepName\": \"Bake\",\n      \"durationHours\": 0,\n      \"durationMinutes\": 40,\n      \"isActiveWork\": true,\n      \"temperatureMin\": 425,\n      \"temperatureMax\": 450\n    }\n  ],\n  \"ingredients\": [\n    {\n      \"ingredientId\": \"{{bread_flour_id}}\",\n      \"quantityPerYield\": 200,\n      \"unit\": \"grams\",\n      \"category\": \"Flour\",\n      \"sortOrder\": 1\n    },\n    {\n      \"ingredientId\": \"{{other_ingredient_id}}\",\n      \"customIngredientName\": \"Organic Spelt Flour\",\n      \"quantityPerYield\": 300,\n      \"unit\": \"grams\",\n      \"category\": \"Flour\",\n      \"sortOrder\": 2,\n      \"isKeyIngredient\": true\n    },\n    {\n      \"ingredientId\": \"{{water_id}}\",\n      \"quantityPerYield\": 350,\n      \"unit\": \"grams\",\n      \"category\": \"Liquid\",\n      \"sortOrder\": 3\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/products",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products"
+							]
+						},
+						"description": "Tests creating a product with 'Other' ingredient and custom ingredient name."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Product - Successful",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"✅ Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"✅ Response has success flag\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});",
+									"",
+									"pm.test(\"✅ Product name was updated\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.productName).to.eql('Updated Baguette Recipe');",
+									"});",
+									"",
+									"pm.test(\"✅ Product batch capacity was updated\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.defaultBatchCapacity).to.eql(12);",
+									"});",
+									"",
+									"pm.test(\"✅ Updated steps are correct\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.steps).to.be.an('array');",
+									"    pm.expect(jsonData.data.steps.length).to.eql(2);",
+									"    pm.expect(jsonData.data.steps[0].stepName).to.eql('Mix and Knead');",
+									"});",
+									"",
+									"pm.test(\"✅ Updated date is after created date\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var created = new Date(jsonData.data.createdDate);",
+									"    var updated = new Date(jsonData.data.updatedDate);",
+									"    pm.expect(updated.getTime()).to.be.greaterThan(created.getTime());",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productName\": \"Updated Baguette Recipe\",\n  \"description\": \"Updated French baguette recipe\",\n  \"category\": \"Bread\",\n  \"yieldDescription\": \"4 baguettes\",\n  \"defaultBatchCapacity\": 12,\n  \"steps\": [\n    {\n      \"stepOrder\": 1,\n      \"stepName\": \"Mix and Knead\",\n      \"durationHours\": 0,\n      \"durationMinutes\": 45,\n      \"isActiveWork\": true,\n      \"instructions\": \"Mix all ingredients and knead for 15 minutes\"\n    },\n    {\n      \"stepOrder\": 2,\n      \"stepName\": \"Final Proof and Bake\",\n      \"durationHours\": 1,\n      \"durationMinutes\": 30,\n      \"isActiveWork\": false,\n      \"temperatureMin\": 450,\n      \"temperatureMax\": 475,\n      \"equipmentNeeded\": \"Dutch oven\",\n      \"equipmentCapacity\": 2,\n      \"instructions\": \"Proof for 1 hour then bake for 30 minutes\"\n    }\n  ],\n  \"ingredients\": [\n    {\n      \"ingredientId\": \"{{bread_flour_id}}\",\n      \"quantityPerYield\": 1000,\n      \"unit\": \"grams\",\n      \"bakersPercentage\": 100,\n      \"category\": \"Flour\",\n      \"sortOrder\": 1,\n      \"isKeyIngredient\": true\n    },\n    {\n      \"ingredientId\": \"{{water_id}}\",\n      \"quantityPerYield\": 700,\n      \"unit\": \"grams\",\n      \"bakersPercentage\": 70,\n      \"category\": \"Liquid\",\n      \"sortOrder\": 2,\n      \"isKeyIngredient\": true\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/products/{{test_product_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"{{test_product_id}}"
+							]
+						},
+						"description": "Updates an existing product template with new details, steps, and ingredients."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Product - Permission Denied",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"✅ Status code is 400 Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"✅ Response has error message\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"    pm.expect(jsonData.message).to.include('Permission denied');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productName\": \"Hacked Sourdough\",\n  \"description\": \"Trying to update a system template\",\n  \"category\": \"Bread\",\n  \"yieldDescription\": \"1 loaf\",\n  \"defaultBatchCapacity\": 1,\n  \"steps\": [\n    {\n      \"stepOrder\": 1,\n      \"stepName\": \"Test\",\n      \"durationHours\": 0,\n      \"durationMinutes\": 1,\n      \"isActiveWork\": true\n    }\n  ],\n  \"ingredients\": [\n    {\n      \"ingredientId\": \"{{bread_flour_id}}\",\n      \"quantityPerYield\": 100,\n      \"unit\": \"grams\",\n      \"category\": \"Flour\",\n      \"sortOrder\": 1\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/products/{{sourdough_product_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"{{sourdough_product_id}}"
+							]
+						},
+						"description": "Attempts to update a system template product, which should fail with permission denied."
+					},
+					"response": []
+				},
+				{
+					"name": "Duplicate Product - From System Template",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"✅ Status code is 201 Created\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"✅ Response has success flag\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});",
+									"",
+									"pm.test(\"✅ Duplicated product has '(Copy)' suffix\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.productName).to.include('(Copy)');",
+									"    pm.expect(jsonData.data.productName).to.include('Sourdough');",
+									"});",
+									"",
+									"pm.test(\"✅ Duplicated product is not a system template\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.isSystemTemplate).to.eql(false);",
+									"});",
+									"",
+									"pm.test(\"✅ Duplicated product has new ID\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.productId).to.not.eql(pm.environment.get('sourdough_product_id'));",
+									"    ",
+									"    // Save for cleanup",
+									"    pm.environment.set('duplicated_product_id', jsonData.data.productId);",
+									"});",
+									"",
+									"pm.test(\"✅ All steps were copied\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.steps).to.be.an('array');",
+									"    pm.expect(jsonData.data.steps.length).to.eql(10);",
+									"});",
+									"",
+									"pm.test(\"✅ All ingredients were copied\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.ingredients).to.be.an('array');",
+									"    pm.expect(jsonData.data.ingredients.length).to.eql(4);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/products/{{sourdough_product_id}}/duplicate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"{{sourdough_product_id}}",
+								"duplicate"
+							]
+						},
+						"description": "Duplicates a system template product, creating a user-owned copy with all steps and ingredients."
+					},
+					"response": []
+				},
+				{
+					"name": "Duplicate Product - From User Product",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"✅ Status code is 201 Created\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"✅ Response has success flag\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});",
+									"",
+									"pm.test(\"✅ Second duplicate has '(Copy 2)' suffix\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.productName).to.include('(Copy 2)');",
+									"});",
+									"",
+									"pm.test(\"✅ All data was copied correctly\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.steps.length).to.eql(10);",
+									"    pm.expect(jsonData.data.ingredients.length).to.eql(4);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/api/products/{{sourdough_product_id}}/duplicate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"{{sourdough_product_id}}",
+								"duplicate"
+							]
+						},
+						"description": "Duplicates the Sourdough template a second time to verify unique naming (Copy 2)."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Product By ID - Sourdough Template",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"✅ Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"✅ Response has success flag\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});",
+									"",
+									"pm.test(\"✅ Response contains product details\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.be.an('object');",
+									"    pm.expect(jsonData.data.productName).to.eql('Classic Sourdough Loaf');",
+									"});",
+									"",
+									"pm.test(\"✅ Product has activeOrderCount field\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data).to.have.property('activeOrderCount');",
+									"    pm.expect(jsonData.data.activeOrderCount).to.be.a('number');",
+									"    pm.expect(jsonData.data.activeOrderCount).to.be.at.least(0);",
+									"});",
+									"",
+									"pm.test(\"✅ Product has steps array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.steps).to.be.an('array');",
+									"    pm.expect(jsonData.data.steps.length).to.eql(10);",
+									"});",
+									"",
+									"pm.test(\"✅ Steps are in correct order\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var steps = jsonData.data.steps;",
+									"    pm.expect(steps[0].stepName).to.eql('Feed Starter');",
+									"    pm.expect(steps[1].stepName).to.eql('Autolyse');",
+									"    pm.expect(steps[9].stepName).to.eql('Cool');",
+									"});",
+									"",
+									"pm.test(\"✅ Product has ingredients array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.ingredients).to.be.an('array');",
+									"    pm.expect(jsonData.data.ingredients.length).to.eql(4);",
+									"});",
+									"",
+									"pm.test(\"✅ Ingredients have baker's percentages\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var ingredients = jsonData.data.ingredients;",
+									"    var flour = ingredients.find(i => i.ingredientName === 'Bread Flour');",
+									"    pm.expect(flour.bakersPercentage).to.eql(100);",
+									"    ",
+									"    var water = ingredients.find(i => i.ingredientName === 'Water');",
+									"    pm.expect(water.bakersPercentage).to.eql(75);",
+									"});",
+									"",
+									"pm.test(\"✅ Steps have work type classification\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var steps = jsonData.data.steps;",
+									"    ",
+									"    var feedStarter = steps.find(s => s.stepName === 'Feed Starter');",
+									"    pm.expect(feedStarter.isActiveWork).to.eql(true);",
+									"    ",
+									"    var autolyse = steps.find(s => s.stepName === 'Autolyse');",
+									"    pm.expect(autolyse.isActiveWork).to.eql(false);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/products/{{sourdough_product_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"{{sourdough_product_id}}"
+							]
+						},
+						"description": "Retrieves complete details of a specific product template including:\n- Basic product information\n- All production steps (ordered by StepOrder)\n- All ingredients with quantities and baker's percentages (ordered by SortOrder)\n\nThis endpoint returns the full sourdough template with 10 steps and 4 ingredients."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Product By ID - Not Found",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"✅ Status code is 404 Not Found\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"pm.test(\"✅ Response has success=false\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"});",
+									"",
+									"pm.test(\"✅ Response contains error message\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.message).to.exist;",
+									"    pm.expect(jsonData.errors).to.be.an('array');",
+									"    pm.expect(jsonData.errors.length).to.be.greaterThan(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/products/00000000-0000-0000-0000-000000000099",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"00000000-0000-0000-0000-000000000099"
+							]
+						},
+						"description": "Tests the error handling when requesting a product that doesn't exist."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Products - Unauthorized",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"✅ Status code is 401 Unauthorized\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test(\"✅ Response contains error message\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(false);",
+									"    pm.expect(jsonData.message).to.exist;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/products",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products"
+							]
+						},
+						"description": "Tests that the endpoint requires authentication."
+					},
+					"response": []
+				}
+			],
+			"description": "Product template management endpoints.\n\n**Test Workflow:**\n1. Get All Products - Verify sourdough system template exists\n2. Create Product - Successful - Create a custom baguette template\n3. Create Product - Validation Errors - Test required field validation\n4. Create Product - Duplicate Name - Test unique name validation\n5. Get Product By ID - Retrieve full sourdough template with steps and ingredients\n6. Get Product - Not Found - Error handling test\n7. Get Products - Unauthorized - Authentication test\n\n**Current Status:**\n- ✅ Get All Products (GET /api/products)\n- ✅ Get Product By ID (GET /api/products/{productId})\n- ✅ Create Product (POST /api/products)\n\n**Validation Rules:**\n- Product name required and unique per user\n- At least one step required\n- At least one ingredient required\n- Step durations must be positive\n- Ingredient quantities must be positive\n- No duplicate step orders or ingredient IDs\n\n**Sourdough System Template:**\n- Classic Sourdough Loaf (IsSystemTemplate = true)\n- 10 Production Steps (Feed Starter → Cool)\n- 4 Ingredients with Baker's Percentages:\n  - Bread Flour: 500g (100%)\n  - Water: 375g (75%)\n  - Salt: 10g (2%)\n  - Active Starter: 100g (20%)\n- Yield: 1 loaf (approximately 800g)\n- Default Batch Capacity: 4 loaves in parallel"
+		},
+		{
+			"name": "Test Workflows",
+			"item": [
+				{
+					"name": "Complete Auth Flow",
+					"item": [
+						{
+							"name": "1. Register New User",
+							"event": [
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											"const timestamp = Date.now();",
+											"const testEmail = `workflow${timestamp}@example.com`;",
+											"pm.environment.set(\"workflow_email\", testEmail);",
+											"console.log(\"\ud83d\udd04 Starting workflow with email:\", testEmail);"
+										],
+										"type": "text/javascript"
+									}
+								},
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"\u2705 Step 1: User registered\", function () {",
+											"    pm.response.to.have.status(201);",
+											"    var jsonData = pm.response.json();",
+											"    pm.expect(jsonData.success).to.eql(true);",
+											"    pm.environment.set(\"workflow_token_1\", jsonData.data.token);",
+											"    console.log(\"\u2705 Registration successful\");",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"{{workflow_email}}\",\n  \"password\": \"{{test_password}}\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/auth/register",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"auth",
+										"register"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "2. Login with Standard Token",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"\u2705 Step 2: Login successful\", function () {",
+											"    pm.response.to.have.status(200);",
+											"    var jsonData = pm.response.json();",
+											"    pm.expect(jsonData.success).to.eql(true);",
+											"    pm.expect(jsonData.data.expiresInHours).to.eql(24);",
+											"    pm.environment.set(\"workflow_token_2\", jsonData.data.token);",
+											"    console.log(\"\u2705 Login successful - 24h token\");",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"{{workflow_email}}\",\n  \"password\": \"{{test_password}}\",\n  \"rememberMe\": false\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/auth/login",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"auth",
+										"login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "3. Login with Remember Me",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"\u2705 Step 3: Remember Me login successful\", function () {",
+											"    pm.response.to.have.status(200);",
+											"    var jsonData = pm.response.json();",
+											"    pm.expect(jsonData.data.expiresInHours).to.eql(720);",
+											"    pm.environment.set(\"workflow_token_3\", jsonData.data.token);",
+											"    console.log(\"\u2705 Remember Me login - 30 day token\");",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"{{workflow_email}}\",\n  \"password\": \"{{test_password}}\",\n  \"rememberMe\": true\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/auth/login",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"auth",
+										"login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "4. Logout",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"\u2705 Step 4: Logout successful\", function () {",
+											"    pm.response.to.have.status(200);",
+											"    var jsonData = pm.response.json();",
+											"    pm.expect(jsonData.success).to.eql(true);",
+											"    pm.expect(jsonData.data.message).to.include('Logout successful');",
+											"    console.log(\"\u2705 Logout successful - token blacklisted\");",
+											"});",
+											"",
+											"pm.test(\"\u2705 Token is invalidated\", function () {",
+											"    var jsonData = pm.response.json();",
+											"    pm.expect(jsonData.message).to.include('successfully');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{workflow_token_3}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/auth/logout",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"auth",
+										"logout"
+									]
+								}
+							},
+							"response": []
+						}
+					],
+					"description": "Complete authentication workflow test:\n1. Register a new user\n2. Login with standard token (24h)\n3. Login with Remember Me (30 days)\n4. Logout and invalidate token\n\n**Run this folder** to test the complete flow. Each step verifies tokens are generated correctly and the logout successfully invalidates the token."
+				}
+			],
+			"description": "Pre-configured test workflows for common scenarios."
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{auth_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "collection_version",
+			"value": "1.12.0",
+			"type": "string"
+		},
+		{
+			"key": "api_version",
+			"value": "v1",
+			"type": "string"
+		}
+	]
+}

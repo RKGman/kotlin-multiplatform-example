@@ -1,0 +1,112 @@
+.message-dialog {
+  min-width: 400px;
+  max-width: 600px;
+
+  .dialog-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 24px 16px;
+    border-bottom: 2px solid transparent;
+
+    &.success {
+      border-bottom-color: #4caf50;
+
+      .dialog-icon {
+        color: #4caf50;
+      }
+
+      h2 {
+        color: #2e7d32;
+      }
+    }
+
+    &.error {
+      border-bottom-color: #f44336;
+
+      .dialog-icon {
+        color: #f44336;
+      }
+
+      h2 {
+        color: #c62828;
+      }
+    }
+
+    .dialog-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 500;
+    }
+  }
+
+  ::ng-deep mat-dialog-content {
+    padding: 24px;
+    margin: 0;
+
+    .dialog-message {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.5;
+      color: rgba(0, 0, 0, 0.87);
+      word-wrap: break-word;
+    }
+  }
+
+  ::ng-deep mat-dialog-actions {
+    padding: 16px 24px;
+    margin: 0;
+    min-height: auto;
+
+    button {
+      min-width: 100px;
+      height: 40px;
+      font-size: 15px;
+      font-weight: 500;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .message-dialog {
+    min-width: 280px;
+    max-width: 100%;
+
+    .dialog-header {
+      padding: 16px 20px 12px;
+
+      .dialog-icon {
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
+      }
+
+      h2 {
+        font-size: 18px;
+      }
+    }
+
+    ::ng-deep mat-dialog-content {
+      padding: 20px;
+
+      .dialog-message {
+        font-size: 15px;
+      }
+    }
+
+    ::ng-deep mat-dialog-actions {
+      padding: 12px 20px;
+
+      button {
+        width: 100%;
+        min-width: unset;
+      }
+    }
+  }
+}

@@ -1,0 +1,163 @@
+Error loading products: TypeError: kotlinProducts.getAllProducts is not a function
+    at Object.getProducts (kotlin-sdk.service.ts:129:41)
+    at _OrderFormComponent.<anonymous> (order-form.component.ts:79:48)
+    at Generator.next (<anonymous>)
+    at main.js:37:61
+    at __async (main.js:21:10)
+    at _OrderFormComponent.loadProducts (order-form.component.ts:74:21)
+    at _OrderFormComponent.ngOnInit (order-form.component.ts:71:10)
+
+And concluded:
+
+● I see the issue. Kotlin suspend functions cannot be exported to JavaScript directly. I need to revert the @JsExport annotations on the service classes:
+
+● Update(src\BakersMate.Kotlin.Shared\src\commonMain\kotlin\com\bakersmate\shared\services\ProductServ
+        ice.kt)
+  ⎿  Removed 2 lines
+       7  import com.bakersmate.shared.dto.products.Product
+       8  import com.bakersmate.shared.dto.products.ProductDetail
+       9  import com.bakersmate.shared.network.ApiClient
+      10 -import kotlin.js.JsExport
+      10
+      11  /**
+      12   * Product management service for CRUD operations and filtering
+     ...
+      18   *
+      19   * @param apiClient The API client for making authenticated HTTP requests
+      20   */
+      21 -@JsExport
+      21  class ProductService(
+      22      private val apiClient: ApiClient
+      23  ) {
+
+● Update(src\BakersMate.Kotlin.Shared\src\commonMain\kotlin\com\bakersmate\shared\services\OrderServic
+        e.kt)
+  ⎿  Removed 2 lines
+       5  import com.bakersmate.shared.dto.orders.Order
+       6  import com.bakersmate.shared.dto.orders.UpdateOrderRequest
+       7  import com.bakersmate.shared.network.ApiClient
+       8 -import kotlin.js.JsExport
+       8
+       9  /**
+      10   * Order management service for CRUD operations and order status management
+     ...
+      16   *
+      17   * @param apiClient The API client for making authenticated HTTP requests
+      18   */
+      19 -@JsExport
+      19  class OrderService(
+      20      private val apiClient: ApiClient
+      21  ) {
+
+● Update(src\BakersMate.Kotlin.Shared\src\commonMain\kotlin\com\bakersmate\shared\services\AuthService
+        .kt)
+  ⎿  Removed 2 lines
+       7  import kotlinx.coroutines.flow.MutableStateFlow
+       8  import kotlinx.coroutines.flow.StateFlow
+       9  import kotlinx.coroutines.flow.asStateFlow
+      10 -import kotlin.js.JsExport
+      10
+      11  /**
+      12   * Authentication service for managing user authentication and session state
+     ...
+      19   * @param apiClient The API client for making HTTP requests
+      20   * @param storage The secure storage for persisting tokens and user data
+      21   */
+      22 -@JsExport
+      22  class AuthService(
+      23      private val apiClient: ApiClient,
+      24      private val storage: SecureStorage
+
+● Update(src\BakersMate.Kotlin.Shared\src\commonMain\kotlin\com\bakersmate\shared\services\CapacitySer
+        vice.kt)
+  ⎿  Removed 2 lines
+      4  import com.bakersmate.shared.dto.capacity.UserCapacityResponse
+      5  import com.bakersmate.shared.dto.common.ApiResponse
+      6  import com.bakersmate.shared.network.ApiClient
+      7 -import kotlin.js.JsExport
+      7
+      8  /**
+      9   * User capacity management service
+     ...
+      15   *
+      16   * @param apiClient The API client for making authenticated HTTP requests
+      17   */
+      18 -@JsExport
+      18  class CapacityService(
+      19      private val apiClient: ApiClient
+      20  ) {
+
+● The proper solution is to create JavaScript-specific wrappers in the jsMain source set. Let me create wrapper functions that expose the suspend functions as Promises:
+
+● Bash(mkdir -p "src/BakersMate.Kotlin.Shared/src/jsMain/kotlin/com/bakersmate/shared/wrappers")
+  ⎿  (No content)
+
+● Write(src\BakersMate.Kotlin.Shared\src\jsMain\kotlin\com\bakersmate\shared\wrappers\ProductServiceJS
+       .kt)
+  ⎿  Wrote 1 lines to src\BakersMate.Kotlin.Shared\src\jsMain\kotlin\com\bakersmate\shared\wrappe
+     s\ProductServiceJS.kt
+     package com.bakersmate.shared.wrappers
+     import com.bakersmate.shared.dto.common.ApiResponse
+     import com.bakersmate.shared.dto.products.CreateProductRequest
+     import com.bakersmate.shared.dto.products.Ingredient
+     import com.bakersmate.shared.dto.products.Product
+     import com.bakersmate.shared.dto.products.ProductDetail
+     import com.bakersmate.shared.services.ProductService
+     import kotlinx.coroutines.GlobalScope
+     import kotlinx.coroutines.promise
+
+● Write(src\BakersMate.Kotlin.Shared\src\jsMain\kotlin\com\bakersmate\shared\wrappers\OrderServiceJS.k
+       t)
+  ⎿  Wrote 1 lines to src\BakersMate.Kotlin.Shared\src\jsMain\kotlin\com\bakersmate\shared\wrappe
+     s\OrderServiceJS.kt
+     package com.bakersmate.shared.wrappers
+     import com.bakersmate.shared.dto.common.ApiResponse
+     import com.bakersmate.shared.dto.orders.CreateOrderRequest
+     import com.bakersmate.shared.dto.orders.Order
+     import com.bakersmate.shared.dto.orders.UpdateOrderRequest
+     import com.bakersmate.shared.services.OrderService
+     import kotlinx.coroutines.GlobalScope
+     import kotlinx.coroutines.promise
+     import kotlin.js.JsExport
+
+● Write(src\BakersMate.Kotlin.Shared\src\jsMain\kotlin\com\bakersmate\shared\wrappers\AuthServiceJS.kt
+       )
+  ⎿  Wrote 1 lines to src\BakersMate.Kotlin.Shared\src\jsMain\kotlin\com\bakersmate\shared\wrappe
+     s\AuthServiceJS.kt
+     package com.bakersmate.shared.wrappers
+     import com.bakersmate.shared.dto.auth.*
+     import com.bakersmate.shared.dto.common.ApiResponse
+     import com.bakersmate.shared.services.AuthService
+     import kotlinx.coroutines.GlobalScope
+     import kotlinx.coroutines.promise
+     import kotlin.js.JsExport
+     import kotlin.js.Promise
+
+● Write(src\BakersMate.Kotlin.Shared\src\jsMain\kotlin\com\bakersmate\shared\wrappers\CapacityServiceJ
+       S.kt)
+  ⎿  Wrote 1 lines to src\BakersMate.Kotlin.Shared\src\jsMain\kotlin\com\bakersmate\shared\wrappe
+     s\CapacityServiceJS.kt
+     package com.bakersmate.shared.wrappers
+     import com.bakersmate.shared.dto.capacity.UserCapacityRequest
+     import com.bakersmate.shared.dto.capacity.UserCapacityResponse
+     import com.bakersmate.shared.dto.common.ApiResponse
+     import com.bakersmate.shared.services.CapacityService
+     import kotlinx.coroutines.GlobalScope
+     import kotlinx.coroutines.promise
+     import kotlin.js.JsExport
+     import kotlin.js.Promise
+
+● Write(src\BakersMate.Kotlin.Shared\src\jsMain\kotlin\com\bakersmate\shared\BakersMateSDKJS.kt)
+  ⎿  Wrote 1 lines to
+     src\BakersMate.Kotlin.Shared\src\jsMain\kotlin\com\bakersmate\shared\BakersMateSDKJS.kt
+     package com.bakersmate.shared
+     import com.bakersmate.shared.network.ApiClient
+     import com.bakersmate.shared.network.HttpClientFactory
+     import com.bakersmate.shared.services.AuthService
+     import com.bakersmate.shared.services.CapacityService
+     import com.bakersmate.shared.services.OrderService
+     import com.bakersmate.shared.services.ProductService
+     import com.bakersmate.shared.storage.SecureStorage
+     import com.bakersmate.shared.wrappers.AuthServiceJS
+
+● Now let me rebuild the Kotlin SDK with the JavaScript wrappers:

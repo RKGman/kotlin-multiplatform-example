@@ -1,0 +1,197 @@
+<mat-toolbar color="primary">
+  <span>Settings</span>
+  <span class="toolbar-spacer"></span>
+  <button mat-icon-button (click)="goToDashboard()" matTooltip="Back to Dashboard">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <button mat-icon-button (click)="onLogout()" [disabled]="loggingOut" matTooltip="Logout">
+    <mat-icon>logout</mat-icon>
+  </button>
+</mat-toolbar>
+
+<div class="settings-container">
+  <mat-card class="settings-card">
+    <mat-card-header>
+      <mat-card-title>Bakery Capacity Settings</mat-card-title>
+      <mat-card-subtitle>Configure your working schedule and equipment</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div *ngIf="loading" class="loading-spinner">
+        <mat-spinner></mat-spinner>
+        <p>Loading settings...</p>
+      </div>
+
+      <form [formGroup]="settingsForm" (ngSubmit)="onSave()" *ngIf="!loading">
+        <!-- Back Button -->
+        <button
+          mat-icon-button
+          type="button"
+          class="form-back-button"
+          (click)="goToDashboard()"
+          matTooltip="Back to Dashboard"
+        >
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <!-- Working Schedule Section -->
+        <div class="form-section">
+          <h3>Working Schedule</h3>
+
+          <!-- Working Days -->
+          <div class="form-field-container">
+            <label class="section-label">Working Days</label>
+            <div class="working-days-grid" formGroupName="workingDays">
+              <mat-checkbox formControlName="Mon">Monday</mat-checkbox>
+              <mat-checkbox formControlName="Tue">Tuesday</mat-checkbox>
+              <mat-checkbox formControlName="Wed">Wednesday</mat-checkbox>
+              <mat-checkbox formControlName="Thu">Thursday</mat-checkbox>
+              <mat-checkbox formControlName="Fri">Friday</mat-checkbox>
+              <mat-checkbox formControlName="Sat">Saturday</mat-checkbox>
+              <mat-checkbox formControlName="Sun">Sunday</mat-checkbox>
+            </div>
+          </div>
+
+          <!-- Working Hours -->
+          <div class="time-fields">
+            <mat-form-field appearance="outline" class="time-field">
+              <mat-label>Working Hours Start</mat-label>
+              <input
+                matInput
+                type="time"
+                formControlName="workingHoursStart"
+                placeholder="08:00"
+              />
+              <mat-icon matPrefix>schedule</mat-icon>
+              <mat-error *ngIf="settingsForm.get('workingHoursStart')?.invalid && settingsForm.get('workingHoursStart')?.touched">
+                {{ getErrorMessage('workingHoursStart') }}
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="time-field">
+              <mat-label>Working Hours End</mat-label>
+              <input
+                matInput
+                type="time"
+                formControlName="workingHoursEnd"
+                placeholder="17:00"
+              />
+              <mat-icon matPrefix>schedule</mat-icon>
+              <mat-error *ngIf="settingsForm.get('workingHoursEnd')?.invalid && settingsForm.get('workingHoursEnd')?.touched">
+                {{ getErrorMessage('workingHoursEnd') }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <!-- Max Active Work Hours -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Maximum Active Work Hours Per Day</mat-label>
+            <input
+              matInput
+              type="number"
+              formControlName="maxActiveWorkHoursPerDay"
+              placeholder="8"
+              step="0.5"
+              min="0.5"
+              max="24"
+            />
+            <mat-icon matPrefix>timer</mat-icon>
+            <mat-hint>Hours spent actively working on baking tasks</mat-hint>
+            <mat-error *ngIf="settingsForm.get('maxActiveWorkHoursPerDay')?.invalid && settingsForm.get('maxActiveWorkHoursPerDay')?.touched">
+              {{ getErrorMessage('maxActiveWorkHoursPerDay') }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <!-- Equipment Section -->
+        <div class="form-section">
+          <h3>Equipment</h3>
+
+          <div class="equipment-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Number of Ovens</mat-label>
+              <input
+                matInput
+                type="number"
+                formControlName="numberOfOvens"
+                placeholder="1"
+                min="1"
+              />
+              <mat-icon matPrefix>kitchen</mat-icon>
+              <mat-error *ngIf="settingsForm.get('numberOfOvens')?.invalid && settingsForm.get('numberOfOvens')?.touched">
+                {{ getErrorMessage('numberOfOvens') }}
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Oven Capacity (loaves per oven)</mat-label>
+              <input
+                matInput
+                type="number"
+                formControlName="ovenCapacity"
+                placeholder="2"
+                min="1"
+              />
+              <mat-icon matPrefix>aspect_ratio</mat-icon>
+              <mat-error *ngIf="settingsForm.get('ovenCapacity')?.invalid && settingsForm.get('ovenCapacity')?.touched">
+                {{ getErrorMessage('ovenCapacity') }}
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Number of Mixing Bowls</mat-label>
+              <input
+                matInput
+                type="number"
+                formControlName="numberOfMixingBowls"
+                placeholder="2"
+                min="1"
+              />
+              <mat-icon matPrefix>soup_kitchen</mat-icon>
+              <mat-error *ngIf="settingsForm.get('numberOfMixingBowls')?.invalid && settingsForm.get('numberOfMixingBowls')?.touched">
+                {{ getErrorMessage('numberOfMixingBowls') }}
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Number of Proofing Baskets</mat-label>
+              <input
+                matInput
+                type="number"
+                formControlName="numberOfProofingBaskets"
+                placeholder="4"
+                min="1"
+              />
+              <mat-icon matPrefix>shopping_basket</mat-icon>
+              <mat-error *ngIf="settingsForm.get('numberOfProofingBaskets')?.invalid && settingsForm.get('numberOfProofingBaskets')?.touched">
+                {{ getErrorMessage('numberOfProofingBaskets') }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="form-actions">
+          <button
+            mat-raised-button
+            color="primary"
+            type="submit"
+            [disabled]="saving || settingsForm.invalid"
+          >
+            <mat-spinner *ngIf="saving" diameter="20"></mat-spinner>
+            <span *ngIf="!saving">Save Settings</span>
+            <span *ngIf="saving">Saving...</span>
+          </button>
+
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="goToDashboard()"
+            [disabled]="saving"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

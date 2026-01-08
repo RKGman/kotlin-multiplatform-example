@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir /b \"C:\\\\Users\\\\rkgaraya\\\\github\\\\bakers-mate\\\\src\\\\BakersMate.Angular\\\\src\\\\app\\\\components\")",
+      "Bash(npm run build:*)"
+    ]
+  }
+}

@@ -1,0 +1,127 @@
+/* You can add global styles to this file, and also import other style files */
+
+// Import Angular Material theming
+@use '@angular/material' as mat;
+
+// Include the common styles for Angular Material (only include once per application)
+@include mat.core();
+
+// Define the theme
+$bakers-mate-theme: mat.define-theme((
+  color: (
+    theme-type: light,
+    primary: mat.$violet-palette,
+    tertiary: mat.$violet-palette,
+  ),
+  typography: (
+    plain-family: 'Roboto, "Helvetica Neue", sans-serif',
+    brand-family: 'Roboto, "Helvetica Neue", sans-serif',
+  ),
+  density: (
+    scale: 0,
+  )
+));
+
+// Apply the theme to all Angular Material components
+html {
+  @include mat.all-component-themes($bakers-mate-theme);
+}
+
+// Global styles
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: #fafafa;
+}
+
+// Fix for Material form fields
+.mat-mdc-form-field {
+  width: 100%;
+
+  .mat-mdc-text-field-wrapper {
+    width: 100%;
+  }
+
+  // Ensure labels don't get cut off
+  .mdc-floating-label {
+    max-width: calc(100% - 48px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// Ensure Material cards have proper spacing
+.mat-mdc-card {
+  &.mat-mdc-card {
+    padding: 16px;
+  }
+
+  .mat-mdc-card-header {
+    padding: 16px;
+    margin: -16px -16px 0 -16px;
+  }
+
+  .mat-mdc-card-content {
+    padding: 16px;
+    margin: 0 -16px;
+  }
+}
+
+// Fix for Material list items
+.mat-mdc-list-item {
+  height: auto !important;
+  min-height: 36px;
+
+  .mdc-list-item__content {
+    width: 100%;
+  }
+}
+
+// Ensure icons are properly sized
+mat-icon {
+  vertical-align: middle;
+  user-select: none;
+}
+
+// Smooth transitions
+button,
+a,
+.mat-mdc-form-field,
+.mat-mdc-button {
+  transition: all 0.3s ease;
+}
+
+// Custom scrollbar
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}

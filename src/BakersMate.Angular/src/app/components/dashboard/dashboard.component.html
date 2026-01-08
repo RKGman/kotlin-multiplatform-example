@@ -1,0 +1,45 @@
+<div class="dashboard-container">
+  <mat-toolbar color="primary">
+    <span>BakersMate</span>
+    <span class="spacer"></span>
+    <span class="user-email">{{ currentUser?.email }}</span>
+    <button mat-icon-button routerLink="/settings" matTooltip="Settings">
+      <mat-icon>settings</mat-icon>
+    </button>
+    <button mat-icon-button [disabled]="loggingOut" (click)="logout()">
+      <mat-icon>logout</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <div class="dashboard-content">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Welcome to BakersMate!</mat-card-title>
+        <mat-card-subtitle>You are successfully logged in</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <p>Hello, <strong>{{ currentUser?.email }}</strong>!</p>
+        <p>Manage your baking orders and schedules efficiently.</p>
+
+        <div class="dashboard-actions">
+          <button mat-raised-button color="primary" routerLink="/orders">
+            <mat-icon>list</mat-icon>
+            View All Orders
+          </button>
+          <button mat-raised-button color="accent" routerLink="/orders/new">
+            <mat-icon>add</mat-icon>
+            Create New Order
+          </button>
+          <button mat-raised-button color="primary" routerLink="/products">
+            <mat-icon>inventory_2</mat-icon>
+            Manage Templates
+          </button>
+          <button mat-raised-button color="primary" routerLink="/settings">
+            <mat-icon>settings</mat-icon>
+            Settings
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

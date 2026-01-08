@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "BakersMate.Api": {
+      "commandName": "Project",
+      "commandLineArgs": "--port 7031",
+      "launchBrowser": false
+    }
+  }
+}

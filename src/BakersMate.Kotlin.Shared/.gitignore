@@ -1,0 +1,20 @@
+# Gradle
+.gradle
+build/
+
+# IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# Android
+local.properties
+.DS_Store
+
+# Mac
+.DS_Store
+
+# Windows
+Thumbs.db

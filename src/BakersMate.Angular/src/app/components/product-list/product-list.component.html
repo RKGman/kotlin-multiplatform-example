@@ -1,0 +1,159 @@
+<div class="product-list-container">
+  <mat-toolbar color="primary" class="page-toolbar">
+    <button mat-icon-button routerLink="/dashboard">
+      <mat-icon>home</mat-icon>
+    </button>
+    <span>Product Templates</span>
+    <span class="spacer"></span>
+    <button mat-icon-button (click)="onLogout()" [disabled]="loggingOut">
+      <mat-icon>logout</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Product Templates</mat-card-title>
+      <div class="header-actions">
+        <button mat-raised-button color="primary" (click)="createProduct()">
+          + New Template
+        </button>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Filter Section -->
+      <div class="filters-container" *ngIf="!loading">
+        <mat-form-field appearance="outline" class="filter-field search-field">
+          <mat-label>Search</mat-label>
+          <input matInput [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange($event)" placeholder="Search by product name">
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Category</mat-label>
+          <mat-select [(ngModel)]="selectedCategory" (ngModelChange)="onCategoryChange()">
+            <mat-option value="">All Categories</mat-option>
+            <mat-option *ngFor="let cat of categories" [value]="cat">{{ cat }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-slide-toggle [(ngModel)]="hideInactive" (ngModelChange)="onHideInactiveChange()" class="inactive-toggle">
+          Hide Inactive
+        </mat-slide-toggle>
+
+        <button mat-button (click)="clearFilters()" class="clear-filters-btn">
+          <mat-icon>clear</mat-icon>
+          Clear Filters
+        </button>
+      </div>
+
+      <div *ngIf="loading" class="loading-container">
+        <mat-spinner></mat-spinner>
+        <p>Loading products...</p>
+      </div>
+
+      <div *ngIf="error && !loading" class="error-message">
+        {{ error }}
+      </div>
+
+      <div *ngIf="!loading && !error && products.length === 0" class="no-products">
+        <p>No product templates found.</p>
+        <button mat-raised-button color="primary" (click)="createProduct()">
+          Create Your First Template
+        </button>
+      </div>
+
+      <table mat-table [dataSource]="products" *ngIf="!loading && !error && products.length > 0" class="products-table">
+        <!-- Product Name Column -->
+        <ng-container matColumnDef="productName">
+          <th mat-header-cell *matHeaderCellDef>Name</th>
+          <td mat-cell *matCellDef="let product">{{ product.productName }}</td>
+        </ng-container>
+
+        <!-- Category Column -->
+        <ng-container matColumnDef="category">
+          <th mat-header-cell *matHeaderCellDef>Category</th>
+          <td mat-cell *matCellDef="let product">{{ product.category }}</td>
+        </ng-container>
+
+        <!-- Yield Column -->
+        <ng-container matColumnDef="yieldDescription">
+          <th mat-header-cell *matHeaderCellDef>Yield</th>
+          <td mat-cell *matCellDef="let product">{{ product.yieldDescription || '-' }}</td>
+        </ng-container>
+
+        <!-- Batch Capacity Column -->
+        <ng-container matColumnDef="defaultBatchCapacity">
+          <th mat-header-cell *matHeaderCellDef>Batch Capacity</th>
+          <td mat-cell *matCellDef="let product">{{ product.defaultBatchCapacity }}</td>
+        </ng-container>
+
+        <!-- Active Orders Column -->
+        <ng-container matColumnDef="activeOrders">
+          <th mat-header-cell *matHeaderCellDef>Active Orders</th>
+          <td mat-cell *matCellDef="let product">
+            <span [class.active-orders-badge]="product.activeOrderCount > 0">
+              {{ product.activeOrderCount }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Type Column -->
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Type</th>
+          <td mat-cell *matCellDef="let product">
+            <mat-chip *ngIf="product.isSystemTemplate" class="system-template-chip">System</mat-chip>
+            <mat-chip *ngIf="!product.isSystemTemplate" class="custom-template-chip">Custom</mat-chip>
+          </td>
+        </ng-container>
+
+        <!-- Status Column -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let product">
+            <mat-slide-toggle
+              [checked]="product.isActive"
+              (change)="toggleProductStatus(product)"
+              [disabled]="isTogglingStatus(product.productId)"
+              [matTooltip]="product.isActive ? 'Deactivate template' : 'Activate template'">
+              {{ product.isActive ? 'Active' : 'Inactive' }}
+            </mat-slide-toggle>
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let product">
+            <button mat-button color="primary" (click)="viewProduct(product.productId)">
+              <mat-icon>visibility</mat-icon>
+              View
+            </button>
+            <button mat-button color="accent" (click)="editProduct(product)" [disabled]="isDuplicating(product.productId)">
+              <mat-icon>edit</mat-icon>
+              {{ product.isSystemTemplate ? 'View Only' : 'Edit' }}
+            </button>
+            <button mat-button (click)="duplicateProduct(product)" [disabled]="isDuplicating(product.productId)">
+              <mat-spinner *ngIf="isDuplicating(product.productId)" diameter="16" class="inline-spinner"></mat-spinner>
+              <mat-icon *ngIf="!isDuplicating(product.productId)">content_copy</mat-icon>
+              {{ isDuplicating(product.productId) ? 'Duplicating...' : 'Duplicate' }}
+            </button>
+            <button
+              mat-button
+              color="warn"
+              (click)="deleteProduct(product)"
+              [disabled]="product.isSystemTemplate || product.activeOrderCount > 0 || isDeleting(product.productId)"
+              [matTooltip]="product.isSystemTemplate ? 'System templates cannot be deleted' : (product.activeOrderCount > 0 ? 'Cannot delete template with active orders' : 'Delete template')">
+              <mat-spinner *ngIf="isDeleting(product.productId)" diameter="16" class="inline-spinner"></mat-spinner>
+              <mat-icon *ngIf="!isDeleting(product.productId)">delete</mat-icon>
+              {{ isDeleting(product.productId) ? 'Deleting...' : 'Delete' }}
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </mat-card-content>
+  </mat-card>
+</div>

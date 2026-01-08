@@ -1,0 +1,184 @@
+2026-01-02 18:44:01.252 12371-12371 [Koin]                  com.bakersmate.android               I  [Warning] - No Koin context defined in Compose, fallback to default Koin context.
+                                                                                                    Use KoinContext(), KoinAndroidContext() or KoinApplication() to setup or create Koin context with Compose and avoid such message.
+2026-01-02 18:44:01.256 12371-12371 [Koin]                  com.bakersmate.android               D  |- 'com.bakersmate.android.ui.products.ProductListViewModel' ...
+2026-01-02 18:44:01.256 12371-12371 [Koin]                  com.bakersmate.android               D  | >> parameters DefinitionParameters[] 
+2026-01-02 18:44:01.256 12371-12371 [Koin]                  com.bakersmate.android               D  | (+) '[Factory:'com.bakersmate.android.ui.products.ProductListViewModel']'
+2026-01-02 18:44:01.257 12371-12371 [Koin]                  com.bakersmate.android               D  |- 'com.bakersmate.shared.BakersMateSDK' ...
+2026-01-02 18:44:01.257 12371-12371 [Koin]                  com.bakersmate.android               D  |- 'com.bakersmate.shared.BakersMateSDK' in 0.0336 ms
+2026-01-02 18:44:01.310 12371-12371 System.out              com.bakersmate.android               I  [ApiClient] Adding auth header (token length: 371)
+2026-01-02 18:44:01.354 12371-12371 [Koin]                  com.bakersmate.android               D  | << parameters
+2026-01-02 18:44:01.355 12371-12371 [Koin]                  com.bakersmate.android               D  |- 'com.bakersmate.android.ui.products.ProductListViewModel' in 98.2262 ms
+2026-01-02 18:44:01.454 12371-12371 WindowOnBackDispatcher  com.bakersmate.android               W  OnBackInvokedCallback is not enabled for the application.
+                                                                                                    Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+2026-01-02 18:44:02.992   750-792   IPCThreadState          system_server                        W  Sending oneway calls to frozen process.
+2026-01-02 18:44:03.070  1493-1812  SatelliteController     com.android.phone                    D  iisInCarrierRoamingNbIotNtn: satellite is disabled
+2026-01-02 18:44:03.339 12371-12371 [Koin]                  com.bakersmate.android               D  |- 'com.bakersmate.android.ui.products.ProductDetailViewModel' ...
+2026-01-02 18:44:03.339 12371-12371 [Koin]                  com.bakersmate.android               D  | >> parameters DefinitionParameters[] 
+2026-01-02 18:44:03.339 12371-12371 [Koin]                  com.bakersmate.android               D  | (+) '[Factory:'com.bakersmate.android.ui.products.ProductDetailViewModel']'
+2026-01-02 18:44:03.340 12371-12371 [Koin]                  com.bakersmate.android               D  |- 'com.bakersmate.shared.BakersMateSDK' ...
+2026-01-02 18:44:03.341 12371-12371 [Koin]                  com.bakersmate.android               D  |- 'com.bakersmate.shared.BakersMateSDK' in 0.22 ms
+2026-01-02 18:44:03.342 12371-12371 [Koin]                  com.bakersmate.android               D  | << parameters
+2026-01-02 18:44:03.343 12371-12371 [Koin]                  com.bakersmate.android               D  |- 'com.bakersmate.android.ui.products.ProductDetailViewModel' in 3.5338 ms
+2026-01-02 18:44:03.408 12371-12371 ProductDetailViewModel  com.bakersmate.android               D  loadProduct called with productId: 10000000-0000-0000-0000-000000000001
+2026-01-02 18:44:03.408 12371-12371 ProductDetailViewModel  com.bakersmate.android               D  Calling sdk.products.getProductById(10000000-0000-0000-0000-000000000001)
+2026-01-02 18:44:03.412 12371-12371 System.out              com.bakersmate.android               I  [ApiClient] Adding auth header (token length: 371)
+2026-01-02 18:44:03.699 11436-11436 BoundBrokerSvc          com.google.android.gms               D  onUnbind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+2026-01-02 18:44:03.843 12371-12371 ProductDetailViewModel  com.bakersmate.android               D  Response received - success: true, data: true, message: Success
+2026-01-02 18:44:03.844 12371-12371 ProductDetailViewModel  com.bakersmate.android               D  Product loaded successfully: Classic Sourdough Loaf
+2026-01-02 18:44:07.934   750-915   ActivityManager         system_server                        D  freezing 1308 com.google.android.permissioncontroller
+2026-01-02 18:44:07.937   750-1213  InetDiagMessage         system_server                        D  Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+2026-01-02 18:44:07.938   750-1213  InetDiagMessage         system_server                        D  Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+2026-01-02 18:44:07.938   750-1213  InetDiagMessage         system_server                        D  Destroyed live tcp sockets for uids={10193} in 1ms
+2026-01-02 18:44:10.842   750-907   ActivityManager         system_server                        D  sync unfroze 11092 com.android.vending for 6
+2026-01-02 18:44:10.901   750-2811  ProcessStats            system_server                        W  Tracking association SourceState{f465257 system/1000 ImpBg #15620} whose proc state 6 is better than process ProcessState{c11e002 com.android.vending/10146 pkg=com.android.vending} proc state 14 (4 skipped)
+2026-01-02 18:44:10.908 11092-11092 Finsky                  com.android.vending                  I  [2] SCH: job service start with id 9369.
+2026-01-02 18:44:10.954 11092-12304 Finsky                  com.android.vending                  I  [225] SCH: Satisfied jobs for 9369 are: 12-1
+2026-01-02 18:44:10.982 11092-12410 Finsky                  com.android.vending                  I  [231] SCH: Job 12-1 starting
+2026-01-02 18:44:11.001 11092-11092 Finsky                  com.android.vending                  I  [2] WM::SCH: Logging work start for 12-1
+2026-01-02 18:44:11.015  6899-12411 NetworkScheduler.Stats  com.google.android.gms.persistent    I  (REDACTED) Task %s/%s started execution. cause:%s exec_start_elapsed_seconds: %s
+2026-01-02 18:44:11.038  6899-12411 TapAndPay               com.google.android.gms.persistent    I  deviceSupportsHce has detected emulator [CONTEXT service_id=79 ]
+2026-01-02 18:44:11.046 11092-11092 Finsky                  com.android.vending                  I  [2] [ContentSync] job started
+2026-01-02 18:44:11.056  6899-12411 .gms.persistent         com.google.android.gms.persistent    I  AssetManager2(0x73353bdf62d8) locale list changing from [] to [en-US]
+2026-01-02 18:44:11.066  6899-12411 TapAndPay               com.google.android.gms.persistent    I  NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+2026-01-02 18:44:11.154 11436-11436 BoundBrokerSvc          com.google.android.gms               D  onBind: Intent { act=com.google.android.gms.notifications.registration.service.NotificationsRegistrationTaskBoundService.ACTION_TASK_READY dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsInternalBoundBrokerService }
+2026-01-02 18:44:11.155 11436-11436 BoundBrokerSvc          com.google.android.gms               D  Loading bound service for intent: Intent { act=com.google.android.gms.notifications.registration.service.NotificationsRegistrationTaskBoundService.ACTION_TASK_READY dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsInternalBoundBrokerService }
+2026-01-02 18:44:11.187  6899-12409 NetworkScheduler.Stats  com.google.android.gms.persistent    I  (REDACTED) Task %s/%s finished executing. cause:%s result: %s elapsed_millis: %s uptime_millis: %s exec_start_elapsed_seconds: %s
+2026-01-02 18:44:11.334 11092-12415 Finsky                  com.android.vending                  I  [234] App states replicator found 5 unowned apps
+2026-01-02 18:44:11.359 11092-12415 Finsky                  com.android.vending                  I  [234] Completed 0 account content syncs with 0 successful.
+2026-01-02 18:44:11.367 11092-11092 Finsky                  com.android.vending                  I  [2] [ContentSync] Installation state replication succeeded.
+2026-01-02 18:44:11.367 11092-11092 Finsky                  com.android.vending                  I  [2] SCH: jobFinished: 12-1. TimeElapsed: 378ms.
+2026-01-02 18:44:11.370 11092-11092 Finsky                  com.android.vending                  I  [2] WM::SCH: Logging work end for 12-1
+2026-01-02 18:44:11.467 11092-11130 Finsky                  com.android.vending                  I  [125] SCH: Scheduling phonesky job Id: 1-1337, CT: 1767398667835, Constraints: [{ L: 20546412, D: 63746412, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+2026-01-02 18:44:11.478 11436-11436 GmsCoreXrpcWrapper      com.google.android.gms               I  (REDACTED) Returning a channel provider with trafficStatsTag=%d trafficStatsUid=%d
+2026-01-02 18:44:11.480 11092-11126 Finsky                  com.android.vending                  I  [121] SCH: Scheduling 1 system job(s)
+2026-01-02 18:44:11.488 11092-11126 Finsky                  com.android.vending                  I  [121] SCH: Scheduling system job Id: 9372, L: 18162767, D: 61362767, C: false, I: false, N: 1
+2026-01-02 18:44:11.515 11092-12410 Finsky                  com.android.vending                  I  [231] SCH: job service finished with id 9369.
+2026-01-02 18:44:11.564 11092-11092 Finsky                  com.android.vending                  I  [2] Memory trim requested to level 40
+2026-01-02 18:44:11.567 11092-11092 Finsky                  com.android.vending                  I  [2] Flushing in-memory image cache
+2026-01-02 18:44:11.594  6899-12409 NetworkScheduler.Stats  com.google.android.gms.persistent    I  (REDACTED) Task %s/%s started execution. cause:%s exec_start_elapsed_seconds: %s
+2026-01-02 18:44:11.594  6899-12409 NetworkScheduler.Stats  com.google.android.gms.persistent    I  (REDACTED) Task %s/%s started execution. cause:%s exec_start_elapsed_seconds: %s
+2026-01-02 18:44:11.677  6899-6899  BoundBrokerSvc          com.google.android.gms.persistent    D  onRebind: Intent { act=com.google.android.gms.auth.aang.events.services.START dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.PersistentApiService }
+2026-01-02 18:44:11.692  6899-6928  GmsCoreXrpcWrapper      com.google.android.gms.persistent    I  (REDACTED) Returning a channel provider with trafficStatsTag=%d trafficStatsUid=%d
+2026-01-02 18:44:11.695  6899-6928  GmsCoreXrpcWrapper      com.google.android.gms.persistent    I  (REDACTED) Returning a channel provider with trafficStatsTag=%d trafficStatsUid=%d
+2026-01-02 18:44:11.695  6899-6928  GmsCoreXrpcWrapper      com.google.android.gms.persistent    I  (REDACTED) Returning a channel provider with trafficStatsTag=%d trafficStatsUid=%d
+2026-01-02 18:44:11.695  6899-6928  GmsCoreXrpcWrapper      com.google.android.gms.persistent    I  (REDACTED) Returning a channel provider with trafficStatsTag=%d trafficStatsUid=%d
+2026-01-02 18:44:11.699  6899-6928  GmsCoreXrpcWrapper      com.google.android.gms.persistent    I  (REDACTED) Returning a channel provider with trafficStatsTag=%d trafficStatsUid=%d
+2026-01-02 18:44:11.699  6899-6928  GmsCoreXrpcWrapper      com.google.android.gms.persistent    I  (REDACTED) Returning a channel provider with trafficStatsTag=%d trafficStatsUid=%d
+2026-01-02 18:44:11.701  6899-6928  GmsCoreXrpcWrapper      com.google.android.gms.persistent    I  (REDACTED) Returning a channel provider with trafficStatsTag=%d trafficStatsUid=%d
+2026-01-02 18:44:11.701  6899-6928  GmsCoreXrpcWrapper      com.google.android.gms.persistent    I  (REDACTED) Returning a channel provider with trafficStatsTag=%d trafficStatsUid=%d
+2026-01-02 18:44:11.835 11436-11436 BoundBrokerSvc          com.google.android.gms               D  onBind: Intent { act=com.google.android.gms.checkin.START xflg=0x4 pkg=com.google.android.gms }
+2026-01-02 18:44:11.835 11436-11436 BoundBrokerSvc          com.google.android.gms               D  Loading bound service for intent: Intent { act=com.google.android.gms.checkin.START xflg=0x4 pkg=com.google.android.gms }
+2026-01-02 18:44:11.853 11436-11453 Checkin                 com.google.android.gms               I  [CheckinApiChimeraService] onGetService
+2026-01-02 18:44:12.034 11436-11436 BoundBrokerSvc          com.google.android.gms               D  onBind: Intent { act=com.google.android.gms.auth.service.START xflg=0x4 pkg=com.google.android.gms }
+2026-01-02 18:44:12.035 11436-11436 BoundBrokerSvc          com.google.android.gms               D  Loading bound service for intent: Intent { act=com.google.android.gms.auth.service.START xflg=0x4 pkg=com.google.android.gms }
+2026-01-02 18:44:12.067  6899-6928  GLSUser                 com.google.android.gms.persistent    W  [DeviceKeyStore] Cannot load key: Device key file not found.
+2026-01-02 18:44:12.079   750-3032  ActivityManager         system_server                        D  sync unfroze 6359 com.google.android.gms.unstable for 6
+2026-01-02 18:44:12.084  6359-6359  ActivityThread          com.google.android.gms.unstable      D  Package [com.bakersmate.android] reported as REPLACED, but missing application info. Assuming REMOVED.
+2026-01-02 18:44:12.089   750-1259  Background...rolService system_server                        D  Package event received: 0
+2026-01-02 18:44:12.090  6359-6359  ActivityThread          com.google.android.gms.unstable      D  Package [com.bakersmate.android] reported as REPLACED, but missing application info. Assuming REMOVED.
+2026-01-02 18:44:12.091  6359-6359  ActivityThread          com.google.android.gms.unstable      D  Package [com.bakersmate.android] reported as REPLACED, but missing application info. Assuming REMOVED.
+2026-01-02 18:44:12.096  6359-6359  ActivityThread          com.google.android.gms.unstable      D  Package [com.bakersmate.android] reported as REPLACED, but missing application info. Assuming REMOVED.
+2026-01-02 18:44:12.096  6359-6359  ActivityThread          com.google.android.gms.unstable      D  Package [com.bakersmate.android] reported as REPLACED, but missing application info. Assuming REMOVED.
+2026-01-02 18:44:12.098  6359-6359  ActivityThread          com.google.android.gms.unstable      D  Package [com.bakersmate.android] reported as REPLACED, but missing application info. Assuming REMOVED.
+2026-01-02 18:44:12.234  6359-8242  libc                    com.google.android.gms.unstable      W  Access denied finding property "persist.adb.tls_server.enable"
+2026-01-02 18:44:12.232  6359-6359  binder:6359_F           com.google.android.gms.unstable      W  type=1400 audit(0.0:998): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=334 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+2026-01-02 18:44:12.385  6359-6366  id.gms.unstable         com.google.android.gms.unstable      W  Reducing the number of considered missed Gc histogram windows from 232 to 100
+2026-01-02 18:44:12.428   750-3032  FileUtils               system_server                        D  Rounded bytes from 2066784256 to 4000000000
+2026-01-02 18:44:12.476  6899-6928  GmsUrlRequestImpl       com.google.android.gms.persistent    W  [https://android.googleapis.com/auth/devicekey] Content-Type header is overwritten.
+2026-01-02 18:44:12.505   750-2197  TelephonyManager        system_server                        D  requestModemActivityInfo: Sending result to app: ModemActivityInfo{ mTimestamp=12142087 mSleepTimeMs=1512 mIdleTimeMs=504 mActivityStatsTechSpecificInfo=[{mRat=UNKNOWN,mFrequencyRange=UNKNOWN,mTxTimeMs[]=[36, 108, 216, 288, 324],mRxTimeMs=324}]}
+2026-01-02 18:44:12.771  6899-6928  GLSUser                 com.google.android.gms.persistent    W  [AppCertManager] Exception while requesting key: 
+                                                                                                    java.util.concurrent.ExecutionException: ckxs: Parse Proto Exception with response code 400
+                                                                                                    	at glsx.j(:com.google.android.gms@253434038@25.34.34 (260800-800653487):21)
+                                                                                                    	at gltg.u(:com.google.android.gms@253434038@25.34.34 (260800-800653487):71)
+                                                                                                    	at aidq.b(:com.google.android.gms@253434038@25.34.34 (260800-800653487):439)
+                                                                                                    	at aido.a(:com.google.android.gms@253434038@25.34.34 (260800-800653487):67)
+                                                                                                    	at aido.fj(:com.google.android.gms@253434038@25.34.34 (260800-800653487):16)
+                                                                                                    	at vzp.onTransact(:com.google.android.gms@253434038@25.34.34 (260800-800653487):97)
+                                                                                                    	at android.os.Binder.transact(Binder.java:1273)
+                                                                                                    	at ccfe.onTransact(:com.google.android.gms@253434038@25.34.34 (260800-800653487):10)
+                                                                                                    	at android.os.Binder.transact(Binder.java:1273)
+                                                                                                    	at brwf.onTransact(:com.google.android.gms@253434038@25.34.34 (260800-800653487):157)
+                                                                                                    	at android.os.Binder.execTransactInternal(Binder.java:1421)
+                                                                                                    	at android.os.Binder.execTransact(Binder.java:1365)
+                                                                                                    Caused by: ckxs: Parse Proto Exception with response code 400
+                                                                                                    	at ckyv.b(:com.google.android.gms@253434038@25.34.34 (260800-800653487):71)
+                                                                                                    	at clbl.d(:com.google.android.gms@253434038@25.34.34 (260800-800653487):18)
+                                                                                                    	at clcc.onSucceeded(:com.google.android.gms@253434038@25.34.34 (260800-800653487):9)
+                                                                                                    	at m1.my.onSucceeded(:com.google.android.gms.dynamite_cronetdynamite@253434038@25.34.34 (260800-0):3)
+                                                                                                    	at m1.lu.run(:com.google.android.gms.dynamite_cronetdynamite@253434038@25.34.34 (260800-0):21)
+                                                                                                    	at m1.lo.run(:com.google.android.gms.dynamite_cronetdynamite@253434038@25.34.34 (260800-0):31)
+                                                                                                    	at bbiq.c(:com.google.android.gms@253434038@25.34.34 (260800-800653487):50)
+                                                                                                    	at bbiq.run(:com.google.android.gms@253434038@25.34.34 (260800-800653487):70)
+                                                                                                    	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+                                                                                                    	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+                                                                                                    	at bboi.run(:com.google.android.gms@253434038@25.34.34 (260800-800653487):8)
+                                                                                                    	at java.lang.Thread.run(Thread.java:1119)
+                                                                                                    Caused by: hfov: Protocol message contained an invalid tag (zero).
+                                                                                                    	at hflt.k(:com.google.android.gms@253434038@25.34.34 (260800-800653487):43)
+                                                                                                    	at hfpt.c(:com.google.android.gms@253434038@25.34.34 (260800-800653487):399)
+                                                                                                    	at hfpt.i(:com.google.android.gms@253434038@25.34.34 (260800-800653487):8)
+                                                                                                    	at hfnz.y(:com.google.android.gms@253434038@25.34.34 (260800-800653487):23)
+                                                                                                    	at hfnu.g(:com.google.android.gms@253434038@25.34.34 (260800-800653487):3)
+                                                                                                    	at hflp.e(:com.google.android.gms@253434038@25.34.34 (260800-800653487):1)
+                                                                                                    	at hflp.d(:com.google.android.gms@253434038@25.34.34 (260800-800653487):3)
+                                                                                                    	at hflp.p(:com.google.android.gms@253434038@25.34.34 (260800-800653487):1)
+                                                                                                    	at ckyv.g(:com.google.android.gms@253434038@25.34.34 (260800-800653487):69)
+                                                                                                    	at ckyv.b(:com.google.android.gms@253434038@25.34.34 (260800-800653487):11)
+                                                                                                    	at clbl.d(:com.google.android.gms@253434038@25.34.34 (260800-800653487):18) 
+                                                                                                    	at clcc.onSucceeded(:com.google.android.gms@253434038@25.34.34 (260800-800653487):9) 
+                                                                                                    	at m1.my.onSucceeded(:com.google.android.gms.dynamite_cronetdynamite@253434038@25.34.34 (260800-0):3) 
+                                                                                                    	at m1.lu.run(:com.google.android.gms.dynamite_cronetdynamite@253434038@25.34.34 (260800-0):21) 
+                                                                                                    	at m1.lo.run(:com.google.android.gms.dynamite_cronetdynamite@253434038@25.34.34 (260800-0):31) 
+                                                                                                    	at bbiq.c(:com.google.android.gms@253434038@25.34.34 (260800-800653487):50) 
+                                                                                                    	at bbiq.run(:com.google.android.gms@253434038@25.34.34 (260800-800653487):70) 
+                                                                                                    	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156) 
+                                                                                                    	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651) 
+                                                                                                    	at bboi.run(:com.google.android.gms@253434038@25.34.34 (260800-800653487):8) 
+                                                                                                    	at java.lang.Thread.run(Thread.java:1119) 
+2026-01-02 18:44:12.775  6899-6928  GLSUser                 com.google.android.gms.persistent    W  [DeviceKeyStore] Cannot load key: Device key file not found.
+2026-01-02 18:44:12.802  6899-6928  GLSUser                 com.google.android.gms.persistent    W  [DeviceKeyStore] Cannot load key: Device key file not found.
+2026-01-02 18:44:12.802  6899-6928  GLSUser                 com.google.android.gms.persistent    W  [DeviceKeyStore] Cannot load key: Device key file not found.
+2026-01-02 18:44:12.819 11436-11452 DynamiteModule          com.google.android.gms               I  Considering local module com.google.android.gms.cronet_dynamite:0 and remote module com.google.android.gms.cronet_dynamite:3811
+2026-01-02 18:44:12.819 11436-11452 DynamiteModule          com.google.android.gms               I  Selected remote version of com.google.android.gms.cronet_dynamite, version >= 3811
+2026-01-02 18:44:12.820 11436-11452 System                  com.google.android.gms               W  ClassLoader referenced unknown path: 
+2026-01-02 18:44:12.825 11436-11452 nativeloader            com.google.android.gms               D  Configuring clns-10 for other apk . target_sdk_version=36, uses_libraries=, library_path=/data/app/~~5lha5PS_SYn8gy0YWziLhg==/com.google.android.gms-HreZUzy2l5XGzW8-7bg5Ug==/lib/x86_64:/data/app/~~5lha5PS_SYn8gy0YWziLhg==/com.google.android.gms-HreZUzy2l5XGzW8-7bg5Ug==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+2026-01-02 18:44:12.854 11436-11452 gle.android.gms         com.google.android.gms               I  AssetManager2(0x73353bdedc78) locale list changing from [] to [en-US]
+2026-01-02 18:44:12.857 11436-11452 gle.android.gms         com.google.android.gms               I  AssetManager2(0x73353bdefed8) locale list changing from [] to [en-US]
+2026-01-02 18:44:12.893 11436-11452 nativeloader            com.google.android.gms               D  Configuring clns-11 for other apk . target_sdk_version=36, uses_libraries=ALL, library_path=/data/app/~~5lha5PS_SYn8gy0YWziLhg==/com.google.android.gms-HreZUzy2l5XGzW8-7bg5Ug==/split_CronetDynamite_installtime.apk!/lib/x86_64:/data/app/~~5lha5PS_SYn8gy0YWziLhg==/com.google.android.gms-HreZUzy2l5XGzW8-7bg5Ug==/split_CronetDynamite_installtime.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand
+2026-01-02 18:44:12.918 11436-11452 nativeloader            com.google.android.gms               D  Load /data/app/~~5lha5PS_SYn8gy0YWziLhg==/com.google.android.gms-HreZUzy2l5XGzW8-7bg5Ug==/split_CronetDynamite_installtime.apk!/lib/x86_64/libcronet.140.0.7289.0.so using isolated ns clns-11 (caller=/data/app/~~10FDuJJemP2Uer3n_XpC0A==/com.google.android.gms-0rckfbllLu0QU9MCLyxRJA==/split_CronetDynamite_installtime.apk): ok
+2026-01-02 18:44:12.960 11436-12429 gle.android.gms         com.google.android.gms               I  AssetManager2(0x73353bdee5d8) locale list changing from [] to [en-US]
+2026-01-02 18:44:12.986   750-2811  ConnectivityService     system_server                        D  requestNetwork for uid/pid:10148/11436 activeRequest: null callbackRequest: 315 [NetworkRequest [ REQUEST id=316, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10148 RequestorUid: 10148 RequestorPkg: com.google.android.gms UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC|LP
+2026-01-02 18:44:12.986 11436-11452 cn_CronetLibraryLoader  com.google.android.gms               I  Cronet version: 140.0.7289.0, arch: x86_64
+2026-01-02 18:44:13.003   750-2811  CompatChangeReporter    system_server                        D  Compat change id reported: 349487600; UID 10148; state: ENABLED
+2026-01-02 18:44:13.008   750-1213  ConnectivityService     system_server                        D  NetReassign [316 : null → 100] [c 10] [a 1] [i 9]
+2026-01-02 18:44:13.016   750-1213  ConnectivityService     system_server                        D  NetReassign [no changes] [c 1] [a 1] [i 6]
+2026-01-02 18:44:13.022   750-1207  OemPaidWif...orkFactory system_server                        D  got request NetworkRequest [ REQUEST id=316, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10148 RequestorUid: 10148 RequestorPkg: com.google.android.gms UnderlyingNetworks: Null] ]
+2026-01-02 18:44:13.023   750-1207  MultiInter...orkFactory system_server                        D  got request NetworkRequest [ REQUEST id=316, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10148 RequestorUid: 10148 RequestorPkg: com.google.android.gms UnderlyingNetworks: Null] ]
+2026-01-02 18:44:13.023   750-1207  WifiNetworkFactory      system_server                        D  got request NetworkRequest [ REQUEST id=316, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10148 RequestorUid: 10148 RequestorPkg: com.google.android.gms UnderlyingNetworks: Null] ]
+2026-01-02 18:44:13.026   750-1207  UntrustedW...orkFactory system_server                        D  got request NetworkRequest [ REQUEST id=316, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10148 RequestorUid: 10148 RequestorPkg: com.google.android.gms UnderlyingNetworks: Null] ]
+2026-01-02 18:44:13.082  1493-1812  SatelliteController     com.android.phone                    D  iisInCarrierRoamingNbIotNtn: satellite is disabled
+2026-01-02 18:44:13.288 11436-12431 cn_CronetU...estContext com.google.android.gms               I  destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@95f5631
+2026-01-02 18:44:13.293 11436-11964 fofm                    com.google.android.gms               W  Primes not initialized, returning default (no-op) Primes instance which will ignore all calls. Please call Primes.initialize(...) before using any Primes API.
+2026-01-02 18:44:13.296 11436-12431 cn_CronetU...estContext com.google.android.gms               I  destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@4c0d116
+2026-01-02 18:44:13.310 11436-11964 NotificationsModuleTask com.google.android.gms               I  Registering accounts to Chime Failed & not rescheduled for later. [CONTEXT service_id=358 ]
+2026-01-02 18:44:13.311 11436-11466 NotificationsModuleTask com.google.android.gms               I  Registering accounts to Chime Failed & not rescheduled for later. [CONTEXT service_id=358 ]
+2026-01-02 18:44:13.316  6899-12412 NetworkScheduler.Stats  com.google.android.gms.persistent    I  (REDACTED) Task %s/%s finished executing. cause:%s result: %s elapsed_millis: %s uptime_millis: %s exec_start_elapsed_seconds: %s
+2026-01-02 18:44:13.327 11436-11436 BoundBrokerSvc          com.google.android.gms               D  onUnbind: Intent { act=com.google.android.gms.notifications.registration.service.NotificationsRegistrationTaskBoundService.ACTION_TASK_READY dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsInternalBoundBrokerService }
+2026-01-02 18:44:13.349  6899-12412 NetworkScheduler.Stats  com.google.android.gms.persistent    I  (REDACTED) Task %s/%s finished executing. cause:%s result: %s elapsed_millis: %s uptime_millis: %s exec_start_elapsed_seconds: %s
+2026-01-02 18:44:21.591   750-915   ActivityManager         system_server                        D  freezing 11092 com.android.vending
+2026-01-02 18:44:21.598   750-1213  InetDiagMessage         system_server                        D  Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+2026-01-02 18:44:21.599   750-1213  InetDiagMessage         system_server                        D  Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+2026-01-02 18:44:21.600   750-1213  InetDiagMessage         system_server                        D  Destroyed live tcp sockets for uids={10146} in 3ms
+2026-01-02 18:44:21.611  2082-2637  bbax                    com....android.googlequicksearchbox  I  (REDACTED) getHotwordActive::active query: %s, watch: %s, devices connected: %s
+2026-01-02 18:44:23.069  1493-1812  SatelliteController     com.android.phone                    D  iisInCarrierRoamingNbIotNtn: satellite is disabled
+2026-01-02 18:44:23.334   750-915   ActivityManager         system_server                        D  freezing 11436 com.google.android.gms
+2026-01-02 18:44:25.098   750-915   ActivityManager         system_server                        D  freezing 2275 com.android.keychain
+2026-01-02 18:44:25.101   750-915   ActivityManager         system_server                        D  freezing 11234 com.android.settings
+2026-01-02 18:44:25.104   750-915   ActivityManager         system_server                        D  freezing 3764 com.android.dynsystem:dynsystem
+2026-01-02 18:44:25.105   750-915   ActivityManager         system_server                        D  freezing 3747 com.android.dynsystem
+2026-01-02 18:44:25.105   750-915   ActivityManager         system_server                        D  freezing 2426 com.android.localtransport
+2026-01-02 18:44:27.474   750-915   ActivityManager         system_server                        D  freezing 6359 com.google.android.gms.unstable
+2026-01-02 18:44:33.069  1493-1812  SatelliteController     com.android.phone                    D  iisInCarrierRoamingNbIotNtn: satellite is disabled
+2026-01-02 18:44:43.070  1493-1812  SatelliteController     com.android.phone                    D  iisInCarrierRoamingNbIotNtn: satellite is disabled
+2026-01-02 18:44:53.070  1493-1812  SatelliteController     com.android.phone                    D  iisInCarrierRoamingNbIotNtn: satellite is disabled
+2026-01-02 18:45:03.070  1493-1812  SatelliteController     com.android.phone                    D  iisInCarrierRoamingNbIotNtn: satellite is disabled
