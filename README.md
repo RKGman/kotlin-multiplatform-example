@@ -2,7 +2,7 @@
 
 A modern, cross-platform application for managing bakery orders, production schedules, and capacity planning. Built with **Kotlin Multiplatform** for code sharing across Web, Android, and iOS.
 
-This repository serves as a domnstration snapshot with a POC to demonstrate the following in *shared Kotlin Multiplatform library* across different neative platforms:
+This repository serves as a domnstration snapshot with a POC to demonstrate the following in *shared Kotlin Multiplatform library* across different native platforms:
 
 - Http requests and response logic
 - Authentication 
@@ -439,4 +439,5 @@ Copyright © 2026 BakersMate. All rights reserved.
 ---
 
 **Built with:** .NET 8 • Kotlin Multiplatform • Angular 18 • Jetpack Compose • Azure
+
 
